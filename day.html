@@ -54,7 +54,9 @@
     '<p>'+FT.esc(p.sub)+'</p>';
 
   // notes
-  document.getElementById("notes").innerHTML = FT.NOTES.map(function(n){
+  var OWNER = "debashishthakuria02@gmail.com";
+  function isOwner(){ try{ return localStorage.getItem("byamEmail")===OWNER; }catch(e){ return false; } }
+  document.getElementById("notes").innerHTML = FT.NOTES.filter(function(n){ return isOwner() || !/football/i.test(n.t); }).map(function(n){
     return '<div class="notebox"><b>'+FT.esc(n.t)+':</b> '+FT.esc(n.d)+'</div>';
   }).join("");
   if(p.type==="rest" || p.type==="cycle" || custom){
@@ -63,6 +65,7 @@
 
   // football swap
   function renderFb(){
+    if(!isOwner()){ document.getElementById("fb").innerHTML=""; return; }
     var on = !!S.football[wk+"|"+key];
     document.getElementById("fb").innerHTML =
       '<button class="btn ghost" id="fbBtn">'+(on?'✓ Football match counted - tap to undo':'Football match today? Let the game count')+'</button>';
@@ -234,6 +237,7 @@
   }
 
   renderFb();
+  (function(){ var was=isOwner(); window.addEventListener("byam-auth", function(){ if(isOwner()!==was) location.reload(); }); })();
   renderTimer();
   renderContent();
 })();

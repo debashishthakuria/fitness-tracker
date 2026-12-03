@@ -258,6 +258,11 @@ var authSeen = false;
 setTimeout(function(){ if(!authSeen && !guest) showSignIn(); }, 3500);
 onAuthStateChanged(auth, function(u){
   authSeen = true; user = u;
+  try{
+    var em = (u && u.email) ? u.email.toLowerCase() : "";
+    if(!guest){ if(em) localStorage.setItem("byamEmail", em); else localStorage.removeItem("byamEmail"); }
+    window.dispatchEvent(new Event("byam-auth"));
+  }catch(e){}
   if(u){
     setStatus("Signed in");
     localStorage.setItem("byamSeen", "1");
