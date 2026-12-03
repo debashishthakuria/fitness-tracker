@@ -389,3 +389,28 @@ body{
 .bnav-item{font-size:11px;letter-spacing:.2px;min-width:0;flex:1 1 0}
 .wedit{display:flex;align-items:center;gap:6px}
 .wedit button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:var(--muted);border-radius:999px;font-size:12px;padding:3px 10px;cursor:pointer;font-family:inherit}
+
+/* routine builder + user page */
+.rt-day{padding:16px;margin-top:12px}
+.rt-dayname{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:19px;font-weight:700;letter-spacing:.4px;color:var(--accent);margin-bottom:8px}
+.rt-in{display:block;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--text);font:500 16px Barlow,system-ui,sans-serif}
+.rt-in:focus{outline:none;border-color:var(--accent)}
+.rt-title{font-weight:600}
+.rt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip-btn{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:999px;padding:6px 11px;font:500 12.5px Barlow,system-ui,sans-serif}
+.rt-ex{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+.rt-exrow{display:flex;gap:8px;align-items:center}
+.rt-x{flex:0 0 42px;height:42px;border-radius:12px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:22px;line-height:1}
+.rt-nums{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:8px}
+.rt-nums label{font-size:12px;color:var(--muted)}
+.rt-nums .rt-in{margin-top:3px;padding:10px 8px}
+.rt-add{margin-top:14px}
+.rt-save{margin:18px 0 120px}
+.rt-err{color:#ff8a8a;font-size:13.5px;min-height:18px;margin-bottom:6px}
+.rt-sum{display:flex;justify-content:space-between;font-size:16px}
+.rt-sum span{color:var(--muted);font-size:13.5px}
+.rt-list{margin-top:8px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.rt-list i{color:var(--faint);font-style:normal}
+.rt-note{color:var(--muted);font-size:13px;margin:10px 0 120px}
+.mini.timerbtn{color:var(--green);border-color:var(--green);background:transparent}
+.mini.timerbtn.running{background:var(--green);color:#06130c}

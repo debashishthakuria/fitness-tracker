@@ -135,7 +135,7 @@ function ex(id,name,muscle,dose,steps,vids,group){
 }
 function V(id,label){ return {id:id,label:label}; }
 
-var PLAN = {
+var BUILTIN = {
   sun:{
     name:"Sunday", title:"Upper Push (Density)", sub:"Shoulders, chest, triceps · 4 moves", type:"workout",
     equip:[
@@ -327,6 +327,65 @@ var PHASES = [
 
 var SKIP = ["Sugary drinks","Fried evening snacks","Heavy late-night salt/carb binges"];
 
+
+/* ---------------- CUSTOM ROUTINE ---------------- */
+var ORDER = ["mon","tue","wed","thu","fri","sat","sun"];
+var FULL_NAME = {sun:"Sunday",mon:"Monday",tue:"Tuesday",wed:"Wednesday",thu:"Thursday",fri:"Friday",sat:"Saturday"};
+function doseText(it){
+  var a=[];
+  if(it.sets) a.push(it.sets+(it.sets==1?" set":" sets"));
+  if(it.reps) a.push(it.reps+(it.reps==1?" rep":" reps"));
+  var s=a.join(" × ");
+  if(it.timer) s += (s?" · ":"")+fmtTimer(it.timer);
+  return s;
+}
+function fmtTimer(sec){
+  sec=Math.round(sec); var m=Math.floor(sec/60), r=sec%60;
+  return m>0 ? (m+" min"+(r?" "+r+" sec":"")) : (r+" sec");
+}
+function planFor(S){
+  var r = S && S.routine;
+  if(!r || !r.days) return BUILTIN;
+  var out = {};
+  DAYS.forEach(function(k){
+    var d = r.days[k] || {title:"",items:[]};
+    var items = (d.items||[]).filter(function(i){ return i && i.name; });
+    var title = (d.title||"").trim();
+    if(!items.length){
+      out[k] = {name:FULL_NAME[k], title:title||"Rest day", sub:title?"No exercises added yet":"Nothing planned", type:"rest", custom:true, items:[]};
+    } else {
+      var list = items.map(function(i){
+        return {id:i.id, name:i.name, muscle:"", dose:doseText(i), steps:[], vids:[], group:null, timer:i.timer||0};
+      });
+      out[k] = {name:FULL_NAME[k], title:title||"Workout", sub:items.length+(items.length==1?" exercise":" exercises"), type:"workout", custom:true, equip:list, body:list};
+    }
+  });
+  return out;
+}
+function newId(){ return "x"+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3); }
+/* start a builder draft from whatever the user has now */
+function routineDraft(S){
+  var days = {};
+  var r = S && S.routine;
+  if(r && r.days){
+    ORDER.forEach(function(k){
+      var d=r.days[k]||{title:"",items:[]};
+      days[k]={title:d.title||"", items:(d.items||[]).map(function(i){ return {id:i.id||newId(),name:i.name||"",sets:i.sets||"",reps:i.reps||"",timer:i.timer||""}; })};
+    });
+  } else if(S && S.profile && !S.needsRoutine){
+    /* built-in plan: prefill names so it can be rebuilt */
+    ORDER.forEach(function(k){
+      var d=BUILTIN[k], list=[];
+      if(d.type==="workout") list=(S.equipment?d.equip:d.body).map(function(e){ return {id:e.id,name:e.name,sets:"",reps:"",timer:""}; });
+      else list=(d.items||[]).map(function(e){ return {id:e.id,name:e.text.split(":")[0].replace(/\s*\(.*$/,""),sets:"",reps:"",timer:""}; });
+      days[k]={title:d.title,items:list};
+    });
+  } else {
+    ORDER.forEach(function(k){ days[k]={title:"",items:[]}; });
+  }
+  return days;
+}
+
 /* ---------------- NAV ---------------- */
 
 var ICONS = {
@@ -334,10 +393,12 @@ var ICONS = {
   food:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/></svg>',
   habits:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   rides:'<svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8M9 8H7"/></svg>',
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>',
   progress:'<svg viewBox="0 0 24 24"><path d="M5 20v-6"/><path d="M10 20V5"/><path d="M15 20v-9"/><path d="M20 20v-4"/></svg>'
 };
 
 function nav(active){
+  var custom = false; try{ custom = !!load().routine; }catch(e){}
   function item(href,key,label){
     return '<a href="'+href+'" class="bnav-item'+(active===key?' on':'')+'">'+ICONS[key]+'<span>'+label+'</span></a>';
   }
@@ -346,10 +407,11 @@ function nav(active){
     '</div></div>' +
     '<nav class="bnav">' +
       item('index.html','home','Home') +
-      item('food.html','food','Food') +
+      (custom ? '' : item('food.html','food','Food')) +
       item('habits.html','habits','Habits') +
       item('rides.html','rides','Rides') +
       item('progress.html','progress','Progress') +
+      item('user.html','user','You') +
     '</nav>';
 }
 
@@ -359,7 +421,7 @@ window.FT = {
   load:load, save:save, DAYS:DAYS, DAY_SHORT:DAY_SHORT,
   todayStr:todayStr, todayDayKey:todayDayKey, dayKeyOf:dayKeyOf, weekKey:weekKey,
   fmtDur:fmtDur, fmtClock:fmtClock, niceDate:niceDate,
-  PLAN:PLAN, NOTES:NOTES, HABITS:HABITS, MEALS:MEALS,
+  PLAN:planFor(load()), BUILTIN:BUILTIN, planFor:planFor, routineDraft:routineDraft, newId:newId, ORDER:ORDER, FULL_NAME:FULL_NAME, fmtTimer:fmtTimer, doseText:doseText, NOTES:NOTES, HABITS:HABITS, MEALS:MEALS,
   PROTEIN_SOURCES:PROTEIN_SOURCES, PHASES:PHASES, SKIP:SKIP,
   nav:nav, esc:esc
 };

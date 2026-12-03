@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1119">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Byam">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Your routine - Byam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <div class="hero">
+    <h1 id="rtTitle">Build your <em>routine</em></h1>
+    <p id="rtSub">Give each day a name, like Leg day, Chest or Full body, then add the exercises under it. Sets, reps and timer are all optional. Leave a day empty for a rest day.</p>
+  </div>
+  <div id="warn"></div>
+  <div id="days"></div>
+  <div class="rt-save">
+    <p id="rtErr" class="rt-err"></p>
+    <button class="btn" id="rtSave">Save routine</button>
+    <a class="btn ghost" id="rtCancel" href="user.html" style="display:none;text-align:center;text-decoration:none">Cancel</a>
+  </div>
+</div>
+<script src="app.js?v=r1"></script>
+<script>
+(function(){
+  var S = FT.load();
+  document.getElementById("nav").innerHTML = FT.nav("user");
+  var first = new URLSearchParams(location.search).get("first")==="1" || (S.needsRoutine && !S.routine);
+  var legacy = !S.routine && !!S.profile && !S.needsRoutine;
+  var draft = FT.routineDraft(S);
+  var QUICK = ["Leg day","Chest","Back","Shoulders & arms","Full body","Core","Cardio","Rest day"];
+  if(first){ document.getElementById("rtCancel").style.display="none"; } else { document.getElementById("rtCancel").style.display="block"; }
+  if(legacy){
+    document.getElementById("rtTitle").innerHTML='Rebuild your <em>routine</em>';
+    document.getElementById("warn").innerHTML='<div class="notebox">Your current plan is filled in below as a starting point. Saving replaces it with this routine (the form videos and step-by-step notes of the built-in plan will not carry over). You can restore the built-in plan from your page.</div>';
+  }
+  function esc(s){ return FT.esc(s).replace(/"/g,"&quot;"); }
+  function render(){
+    var h="";
+    FT.ORDER.forEach(function(k){
+      var d=draft[k];
+      h+='<div class="card rt-day" data-day="'+k+'">'+
+        '<div class="rt-dayname">'+FT.FULL_NAME[k]+'</div>'+
+        '<input class="rt-in rt-title" data-f="title" placeholder="Title, e.g. Leg day (leave empty for rest)" maxlength="40" value="'+esc(d.title)+'">'+
+        '<div class="rt-chips">'+QUICK.map(function(q){ return '<button type="button" class="chip-btn" data-q="'+esc(q)+'">'+esc(q)+'</button>'; }).join("")+'</div>';
+      d.items.forEach(function(it,ix){
+        h+='<div class="rt-ex" data-ix="'+ix+'">'+
+          '<div class="rt-exrow"><input class="rt-in" data-f="name" placeholder="Exercise name" maxlength="60" value="'+esc(it.name)+'">'+
+          '<button type="button" class="rt-x" data-rm="'+ix+'" aria-label="Remove exercise">×</button></div>'+
+          '<div class="rt-nums">'+
+            '<label>Sets<input class="rt-in" data-f="sets" type="number" inputmode="numeric" min="1" max="99" placeholder="-" value="'+esc(it.sets)+'"></label>'+
+            '<label>Reps<input class="rt-in" data-f="reps" type="number" inputmode="numeric" min="1" max="999" placeholder="-" value="'+esc(it.reps)+'"></label>'+
+            '<label>Timer (sec)<input class="rt-in" data-f="timer" type="number" inputmode="numeric" min="1" max="7200" placeholder="none" value="'+esc(it.timer)+'"></label>'+
+          '</div></div>';
+      });
+      h+='<button type="button" class="btn ghost small rt-add" data-add="1">+ Add exercise</button></div>';
+    });
+    document.getElementById("days").innerHTML=h;
+  }
+  var box=document.getElementById("days");
+  box.addEventListener("input",function(e){
+    var t=e.target, f=t.getAttribute("data-f"); if(!f) return;
+    var day=t.closest(".rt-day").getAttribute("data-day");
+    if(f==="title"){ draft[day].title=t.value; return; }
+    var ix=+t.closest(".rt-ex").getAttribute("data-ix");
+    draft[day].items[ix][f]=t.value;
+  });
+  box.addEventListener("click",function(e){
+    var t=e.target.closest("button"); if(!t) return;
+    var day=t.closest(".rt-day").getAttribute("data-day");
+    if(t.hasAttribute("data-add")){ draft[day].items.push({id:FT.newId(),name:"",sets:"",reps:"",timer:""}); render();
+      var ins=document.querySelectorAll('[data-day="'+day+'"] .rt-ex'); var last=ins[ins.length-1]; if(last){ last.querySelector("input").focus(); } }
+    else if(t.hasAttribute("data-rm")){ draft[day].items.splice(+t.getAttribute("data-rm"),1); render(); }
+    else if(t.hasAttribute("data-q")){ var q=t.getAttribute("data-q"); draft[day].title = q==="Rest day" ? "" : q; if(q==="Rest day") draft[day].items=[]; render(); }
+  });
+  function num(v,min,max){ if(v===""||v==null) return null; var n=Number(v); if(!(n>=min&&n<=max)||Math.floor(n)!==n) return NaN; return n; }
+  document.getElementById("rtSave").onclick=function(){
+    var err=document.getElementById("rtErr"); err.textContent="";
+    var days={}, bad=null;
+    FT.ORDER.forEach(function(k){
+      if(bad) return;
+      var items=[];
+      draft[k].items.forEach(function(it){
+        if(bad) return;
+        var name=String(it.name||"").trim();
+        var sets=num(it.sets,1,99), reps=num(it.reps,1,999), timer=num(it.timer,1,7200);
+        if(!name){ if(it.sets===""&&it.reps===""&&it.timer==="") return; bad=FT.FULL_NAME[k]+": add a name for the exercise."; return; }
+        if(sets!==sets){ bad=FT.FULL_NAME[k]+", "+name+": sets should be a whole number from 1 to 99."; return; }
+        if(reps!==reps){ bad=FT.FULL_NAME[k]+", "+name+": reps should be a whole number from 1 to 999."; return; }
+        if(timer!==timer){ bad=FT.FULL_NAME[k]+", "+name+": timer should be seconds from 1 to 7200."; return; }
+        items.push({id:it.id,name:name,sets:sets||0,reps:reps||0,timer:timer||0});
+      });
+      days[k]={title:String(draft[k].title||"").trim(),items:items};
+    });
+    if(bad){ err.textContent=bad; return; }
+    var S2=FT.load();
+    if(!S2.routine && S2.profile && !S2.needsRoutine) S2.hadBuiltin=true;
+    S2.routine={v:1,days:days,updated:Date.now()};
+    S2.needsRoutine=false;
+    FT.save(S2);
+    this.disabled=true; this.textContent="Saved";
+    setTimeout(function(){ location.href = first ? "index.html" : "user.html"; }, 900);
+  };
+  render();
+})();
+</script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>

@@ -79,6 +79,7 @@ function setMetaQuiet(m){ origSet.call(localStorage, META_KEY, JSON.stringify(m)
 function mergeStates(c, l){
   var o = Object.assign({}, c);
   ["ticks", "habits", "meals", "football"].forEach(function(k){ o[k] = Object.assign({}, l[k] || {}, c[k] || {}); });
+  if(!o.routine && l.routine) o.routine = l.routine;
   var seen = {}; (c.weights || []).forEach(function(w){ seen[w.date] = 1; });
   o.weights = (c.weights || []).concat((l.weights || []).filter(function(w){ return !seen[w.date]; })).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
   var ts = {}; (c.sessions || []).forEach(function(s){ ts[s.ts] = 1; });
@@ -149,7 +150,7 @@ function buildUI(){
 }
 function renderSheet(){
   var b = document.getElementById("ftSyncBody");
-  b.innerHTML = (user ? '<button id="ftNow" class="pri">Sync now</button><button id="ftProf">Edit profile</button><button id="ftOut">Sign out</button>' : (guest ? '<p>Guest mode: records are not saved.</p><button id="ftIn" class="pri">Sign in with Google</button><button id="ftExitG">Exit guest</button>' : '<button id="ftIn" class="pri">Sign in with Google</button>')) +
+  b.innerHTML = (user ? '<button id="ftNow" class="pri">Sync now</button><button id="ftProf">Edit profile</button><button id="ftYou" onclick="location.href=\'user.html\'">Your page and routine</button><button id="ftOut">Sign out</button>' : (guest ? '<p>Guest mode: records are not saved.</p><button id="ftIn" class="pri">Sign in with Google</button><button id="ftExitG">Exit guest</button>' : '<button id="ftIn" class="pri">Sign in with Google</button>')) +
     '<button id="ftExp">Export backup</button><label><button id="ftImpB" type="button">Import backup</button><input id="ftImp" type="file" accept="application/json" style="display:none"></label>';
   var q = function(i){ return b.querySelector(i); };
   if(q("#ftIn")) q("#ftIn").onclick = function(){
@@ -245,10 +246,11 @@ function showProfile(edit){
     var S2 = FT.load();
     S2.profile = { name: name, age: isNaN(a) ? null : a, heightCm: h, weightKg: w, goalKg: isNaN(gl) ? null : gl };
     if(!S2.startKg || !edit) S2.startKg = w;
+    if(!edit && !S2.routine) S2.needsRoutine = true;
     FT.save(S2);
     this.disabled = true; this.textContent = "Saving...";
     try{ await push(); }catch(e){}
-    location.reload();
+    if(!edit && S2.needsRoutine) location.href = "routine.html?first=1"; else location.reload();
   };
 }
 
@@ -261,7 +263,9 @@ onAuthStateChanged(auth, function(u){
     localStorage.setItem("byamSeen", "1");
     reconcile().then(function(){
       var st = jget(STATE_KEY, null);
-      if(!st || !st.profile) showProfile(false); else hideGate();
+      if(!st || !st.profile) showProfile(false);
+      else if(st.needsRoutine && !st.routine && !/routine\.html$/.test(location.pathname)) location.replace("routine.html?first=1");
+      else hideGate();
     }).catch(function(e){ fail(e); hideGate(); });
   } else {
     setStatus("Not signed in");

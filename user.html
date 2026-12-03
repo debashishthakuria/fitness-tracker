@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1119">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Byam">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>You - Byam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <div class="hero"><h1>Your <em>page</em></h1><p id="uSub"></p></div>
+  <div id="uProfile"></div>
+  <div class="sec-title">Your routine</div>
+  <div id="uRoutine"></div>
+  <div style="margin-top:12px">
+    <a class="btn" href="routine.html" id="uEdit" style="text-align:center;text-decoration:none">Edit routine</a>
+    <button class="btn ghost" id="uRestore" style="display:none;margin-top:10px">Restore the built-in plan</button>
+  </div>
+  <div class="sec-title">Account</div>
+  <button class="btn ghost" id="uProf">Edit profile</button>
+  <p class="rt-note" id="uSyncNote"></p>
+</div>
+<script src="app.js?v=r1"></script>
+<script>
+(function(){
+  var S = FT.load();
+  document.getElementById("nav").innerHTML = FT.nav("user");
+  var P = S.profile;
+  document.getElementById("uSub").textContent = P && P.name ? P.name : "Guest";
+  document.getElementById("uProfile").innerHTML = P ?
+    '<div class="statgrid2">'+
+      '<div class="stat2"><div class="l">Height</div><div class="v">'+(P.heightCm?P.heightCm+" cm":"-")+'</div></div>'+
+      '<div class="stat2"><div class="l">Weight</div><div class="v">'+(P.weightKg?P.weightKg+" kg":"-")+'</div></div>'+
+      '<div class="stat2"><div class="l">Goal</div><div class="v">'+(P.goalKg?P.goalKg+" kg":"-")+'</div></div>'+
+      '<div class="stat2"><div class="l">Age</div><div class="v">'+(P.age?P.age:"-")+'</div></div>'+
+    '</div>' : '<div class="notebox">You are using guest mode. Sign in to save your profile and routine.</div>';
+  var plan = FT.PLAN, h="";
+  if(!S.routine && !(S.profile && !S.needsRoutine)){
+    h='<div class="notebox">No routine yet. Build your 7-day routine to see it here.</div>';
+    document.getElementById("uEdit").textContent="Build routine";
+  } else {
+    if(!S.routine) h+='<div class="notebox">You are on the built-in plan. Rebuild it as your own routine whenever you like.</div>';
+    FT.ORDER.forEach(function(k){
+      var d=plan[k], n=d.type==="workout"?(S.equipment?d.equip:d.body).length:(d.items||[]).length;
+      h+='<div class="card"><div class="rt-dayname">'+FT.FULL_NAME[k]+'</div><div class="rt-sum"><b>'+FT.esc(d.title)+'</b>'+
+        '<span>'+(n?n+(n==1?" exercise":" exercises"):"rest")+'</span></div>'+
+        (S.routine&&d.type==="workout"?'<div class="rt-list">'+d.equip.map(function(e){return FT.esc(e.name)+(e.dose?' <i>'+FT.esc(e.dose)+'</i>':'');}).join("<br>")+'</div>':'')+
+      '</div>';
+    });
+    document.getElementById("uEdit").textContent="Edit routine";
+  }
+  document.getElementById("uRoutine").innerHTML=h;
+  if(S.routine && S.hadBuiltin){
+    var r=document.getElementById("uRestore"); r.style.display="block";
+    r.onclick=function(){ if(!confirm("Go back to the built-in plan? Your custom routine will be removed.")) return;
+      var S2=FT.load(); delete S2.routine; S2.needsRoutine=false; FT.save(S2); location.reload(); };
+  }
+  document.getElementById("uProf").onclick=function(){ var b=document.getElementById("ftSyncBtn"); if(b) b.click(); setTimeout(function(){ var x=document.getElementById("ftProf"); if(x) x.click(); },50); };
+  document.getElementById("uSyncNote").textContent="Your routine saves to your account and syncs across your devices.";
+})();
+</script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>

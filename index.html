@@ -32,7 +32,7 @@
 
   <div class="todaycard" id="todayCard"></div>
 
-  <a class="linkcard" href="food.html">
+  <a class="linkcard" id="foodCard" href="food.html">
     <div>
       <div class="lc-title">Food Habits</div>
       <div class="lc-sub">Today's meals & protein plan</div>
@@ -56,8 +56,8 @@
   <div class="sec-title">This week</div>
   <div class="weekrows" id="weekRows"></div>
 
-  <div class="sec-title">Daily targets</div>
-  <div class="statgrid2">
+  <div id="builtinOnly1"><div class="sec-title">Daily targets</div></div>
+  <div class="statgrid2" id="targets">
     <div class="stat2"><div class="l">Height</div><div class="v" id="hgtv">-</div></div>
     <div class="stat2" id="startW" style="cursor:pointer"><div class="l">Start weight (tap to edit)</div><div class="v" id="startWv">-</div></div>
     <div class="stat2"><div class="l">Calories</div><div class="v">1,950-2,050</div></div>
@@ -66,17 +66,21 @@
     <div class="stat2"><div class="l">Sleep</div><div class="v">By 12 AM</div></div>
   </div>
 
-  <div class="sec-title">Important notes</div>
-  <div id="notes"></div>
+  <div id="builtinOnly2"><div class="sec-title">Important notes</div>
+  <div id="notes"></div></div>
 
   <div class="foot">Byam. Signed-in data syncs to your account. Guest records are not saved.</div>
 </div>
 
-<script src="app.js?v=w1"></script>
+<script src="app.js?v=r1"></script>
 <script>
 (function(){
   var S = FT.load();
+  var custom = !!S.routine;
   document.getElementById("nav").innerHTML = FT.nav("home");
+  if(custom){
+    ["foodCard","eqToggle","builtinOnly1","targets","builtinOnly2"].forEach(function(id){ document.getElementById(id).style.display="none"; });
+  }
 
   var todayKey = FT.todayDayKey();
   var wk = FT.weekKey();

@@ -36,10 +36,11 @@
   <div style="margin-top:16px"><a href="index.html" class="btn ghost small">&larr; Back to home</a></div>
 </div>
 
-<script src="app.js?v=w1"></script>
+<script src="app.js?v=r1"></script>
 <script>
 (function(){
   var S = FT.load();
+  var custom = !!S.routine;
   document.getElementById("nav").innerHTML = FT.nav("");
   var params = new URLSearchParams(location.search);
   var key = params.get("day") || FT.todayDayKey();
@@ -56,7 +57,7 @@
   document.getElementById("notes").innerHTML = FT.NOTES.map(function(n){
     return '<div class="notebox"><b>'+FT.esc(n.t)+':</b> '+FT.esc(n.d)+'</div>';
   }).join("");
-  if(p.type==="rest" || p.type==="cycle"){
+  if(p.type==="rest" || p.type==="cycle" || custom){
     document.getElementById("notesCard").style.display="none";
   }
 
@@ -119,7 +120,7 @@
   }
 
   // equipment toggle on workout days
-  if(p.type==="workout"){
+  if(p.type==="workout" && !custom){
     var t = document.getElementById("eqToggle");
     t.style.display="flex";
     function paintEq(){
@@ -131,11 +132,13 @@
     paintEq();
   }
 
+  var exTimers = {};
   function tickKey(id){ return wk+"|"+key+"|"+id; }
 
   function renderContent(){
     if(S.football[wk+"|"+key]){ document.getElementById("dayProg").style.display="none"; return; }
     document.getElementById("dayProg").style.display="";
+    for(var tid in exTimers){ clearInterval(exTimers[tid].h); } exTimers = {};
     var c = document.getElementById("content");
     if(p.type==="workout"){
       var list = S.equipment ? p.equip : p.body;
@@ -150,13 +153,14 @@
           '<div class="ex-head">'+
             '<button class="ex-check" data-tick="'+e.id+'">✓</button>'+
             '<div><div class="ex-name">'+FT.esc(e.name)+'</div>'+
-            '<div class="ex-meta"><span class="tag dose">'+FT.esc(e.dose)+'</span><span class="tag">'+FT.esc(e.muscle)+'</span></div></div>'+
+            '<div class="ex-meta">'+(e.dose?'<span class="tag dose">'+FT.esc(e.dose)+'</span>':'')+(e.muscle?'<span class="tag">'+FT.esc(e.muscle)+'</span>':'')+'</div></div>'+
           '</div>'+
-          '<ul class="ex-steps" id="steps-'+e.id+'">'+ e.steps.map(function(s){return '<li>'+FT.esc(s)+'</li>';}).join("") +'</ul>'+
-          '<div class="ex-actions">'+
-            '<button class="mini" data-steps="'+e.id+'">How to do it</button>'+
+          (e.steps.length?'<ul class="ex-steps" id="steps-'+e.id+'">'+ e.steps.map(function(s){return '<li>'+FT.esc(s)+'</li>';}).join("") +'</ul>':'')+
+          ((e.steps.length||e.vids.length||e.timer)?'<div class="ex-actions">':'')+
+            (e.timer?'<button class="mini timerbtn" data-timer="'+e.id+'" data-sec="'+e.timer+'">⏱ Start '+FT.esc(FT.fmtTimer(e.timer))+' timer</button>':'')+
+            (e.steps.length?'<button class="mini" data-steps="'+e.id+'">How to do it</button>':'')+
             e.vids.map(function(v,i){ return '<button class="mini vid" data-vid="'+e.id+'-'+i+'">'+FT.esc(v.label)+'</button>'; }).join("")+
-          '</div>'+
+          ((e.steps.length||e.vids.length||e.timer)?'</div>':'')+
           e.vids.map(function(v,i){
             return '<div class="vidbox" id="vid-'+e.id+'-'+i+'">'+
               '<div class="vidframe"><iframe data-src="https://www.youtube-nocookie.com/embed/'+v.id+'" title="'+FT.esc(e.name)+' form video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'+
@@ -168,6 +172,7 @@
       c.innerHTML = html;
     } else {
       var h2 = '';
+      if(p.custom && !p.items.length) h2 = '<div class="notebox">'+(p.title==="Rest day"?'Rest day. Nothing planned.':'No exercises added to this day yet.')+' You can change this on your page.</div>';
       p.items.forEach(function(it){
         var done = !!S.ticks[tickKey(it.id)];
         h2 += '<div class="tickitem'+(done?' done':'')+'">'+
@@ -189,6 +194,25 @@
         var k = tickKey(b.getAttribute("data-tick"));
         if(S.ticks[k]) delete S.ticks[k]; else S.ticks[k]=true;
         FT.save(S); renderContent();
+      };
+    });
+    // wire exercise countdown timers
+    c.querySelectorAll("[data-timer]").forEach(function(b){
+      b.onclick = function(){
+        var id=b.getAttribute("data-timer"), total=parseInt(b.getAttribute("data-sec"),10);
+        if(exTimers[id]){ clearInterval(exTimers[id].h); delete exTimers[id]; b.textContent="⏱ Start "+FT.fmtTimer(total)+" timer"; b.classList.remove("running"); return; }
+        var end=Date.now()+total*1000;
+        b.classList.add("running");
+        function paint(){
+          var left=Math.max(0,Math.ceil((end-Date.now())/1000));
+          b.textContent="⏱ "+FT.fmtClock(left)+" (tap to stop)";
+          if(left<=0){
+            clearInterval(exTimers[id].h); delete exTimers[id];
+            b.textContent="✓ Time's up"; b.classList.remove("running");
+            try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
+          }
+        }
+        exTimers[id]={h:setInterval(paint,250)}; paint();
       };
     });
     // wire step toggles
