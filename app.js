@@ -119,13 +119,15 @@ function niceDate(dateStrV){
 /* ---------------- PLAN DATA ---------------- */
 
 var NOTES = [
-  {t:"Football swap rule", d:"Whenever a football match is fixed on any day, skip that day's planned workout or ride and let the game count."},
-  {t:"Keep it short", d:"3-5 focused moves a day. Quality reps beat volume. Rest 60-90 seconds between sets unless noted."},
-  {t:"Weight selection", d:"Pick a moderate weight where the last 2-3 reps feel hard without swinging your body or losing good posture. The goal is lean and athletic (around 70 kg), not heavy bulk."},
-  {t:"Tempo", d:"Lower slowly and with control, about 3 seconds down on every rep, then press or pull up smoothly."},
-  {t:"Joint safety", d:"Ease into high-leverage moves like Fingertip Push-ups and Archer Push-ups. Start on your knees or with a few reps, and stop if a wrist, elbow or shoulder feels sharp. Keep neck isometrics moderate and never yank."},
-  {t:"Pull-up tip", d:"If full pull-ups feel too heavy right now, jump up so your chin is over the bar and lower yourself down as slowly as possible (3-5 seconds). Do 4-5 slow lowers per set."},
-  {t:"How to progress", d:"Once you hit the top rep number cleanly on all sets, slow the lowering to 4 seconds, add a rep or two, or move up 2 kg / 2.5 kg."}
+  {t:"Football swap rule", d:"Whenever a 5v5, 6v6 or 7v7 football match is confirmed on any day, swap that day's planned session for the game and continue the schedule the next day."},
+  {t:"Rep range", d:"Stay in the 5-8 rep zone on the main strength moves, using a hard leverage or strict tempo, not 15-20+ pump reps."},
+  {t:"Tempo", d:"Lower with control over 3 full seconds, pause briefly at the bottom, and drive up crisply."},
+  {t:"Rest", d:"Rest 90 seconds between main strength sets so every set is high quality."},
+  {t:"Effort cap", d:"Stop 1-2 reps short of sloppy form failure."},
+  {t:"Dumbbell safety", d:"Keep loads moderate, about 5-8 kg per hand, so the PVC bars and threads do not flex, strip or crack. Check the red spin-lock collars are snug before every set, without over-tightening."},
+  {t:"Foam extender bar", d:"Use it only for light-to-moderate curls, rows or floor presses. Never for heavy deadlifts or overhead loads that stress the center joint."},
+  {t:"Floor care", d:"Set weights down gently on tile. Use a mat or folded towel underneath."},
+  {t:"Heaviest tension", d:"Let bodyweight and pull-up bar moves carry the heaviest tension."}
 ];
 
 function ex(id,name,muscle,dose,steps,vids,group){
@@ -135,254 +137,195 @@ function V(id,label){ return {id:id,label:label}; }
 
 var PLAN = {
   sun:{
-    name:"Sunday", title:"Upper Body Push", sub:"Chest, shoulders, back of arms · 5 moves", type:"workout",
+    name:"Sunday", title:"Upper Push (Density)", sub:"Shoulders, chest, triceps · 4 moves", type:"workout",
     equip:[
-      ex("y-t-w","Prone Floor Y-T-Ws (warm-up)","Upper back & posture","2 rounds × 8 reps per letter",
-        ["Lie face down, forehead resting on the floor, arms reaching long. No weights.",
-         "Lift your arms into a Y, then a T (straight out to the sides), then a W (elbows bent, squeezing shoulder blades). Thumbs point up.",
-         "Move slowly, pause 1 second at the top of each rep, and keep your neck relaxed and long."],[]),
-      ex("db-floor-press","Dumbbell Floor Press","Chest & arms","3 sets × 10-12 reps",
-        ["Lie flat on your back on a folded bedsheet/rug with knees bent and feet flat on the floor.",
-         "Hold a dumbbell in each hand, upper arms resting on the floor at a 45-degree angle from your body.",
-         "Push the weights straight up toward the ceiling, then lower for a slow 3-second count until your elbows lightly touch the floor."],
+      ex("pike-feet-up","Pike Push-Ups (Feet Elevated)","Shoulders","4 sets × 6-8 reps",
+        ["Put your feet on a sturdy bed or chair, hands on the floor, hips high so your body makes an upside-down V.",
+         "Lower your head toward the floor for 3 seconds, pause briefly, then push up crisply."],
+        [V("shEnAXgc9y4","Form video")]),
+      ex("db-floor-press","Dumbbell Floor Press","Chest & arms","4 sets × 6-8 reps (~6-8 kg per hand)",
+        ["Lie on your back on a mat or folded towel, knees bent, a dumbbell in each hand with upper arms on the floor at 45 degrees.",
+         "Lower for 3 seconds until your elbows touch the floor, pause 1 second, then press up."],
         [V("Bx4QPVH-J1g","Form video")]),
-      ex("decline-pushups","Decline Push-ups","Upper chest & shoulders","3 sets × 8-12 reps",
-        ["Put your feet on a sturdy bed or chair, hands on the floor just wider than shoulders, body straight from head to heels.",
-         "Lower your chest toward the floor for 3 seconds, then push back up. Keep your stomach tight."],[]),
-      ex("db-shoulder-press","Dumbbell Shoulder Press + Wall Isometric Lateral Raises","Shoulders","3 sets × 10-12 reps, then 2 × 20-30 sec holds per arm",
-        ["Stand or sit tall holding a dumbbell in each hand at shoulder height, palms forward. Keep your stomach tight (no arching) and press straight overhead, then lower slowly.",
-         "Wall holds: stand side-on to a wall, back of your hand and forearm against it. Press the wall outward as if raising your arm to the side, and hold with steady, moderate effort. Do not shrug."],
-        [V("qEwKCR5JCog","Press form video")]),
-      ex("diamond-sphinx","Diamond Push-ups + Sphinx Push-ups","Back of arms (triceps)","2 rounds × 6-10 diamond, 6-8 sphinx",
-        ["Diamond: hands close together under your chest with thumbs and index fingers making a diamond. Lower slowly, elbows tucked close. Drop to your knees if your form breaks.",
-         "Sphinx (bodyweight tricep extension): forearms on the floor in a plank. Press your hands into the floor to straighten your arms into a high plank, then lower back to your forearms with control. Go slow and keep your wrists and elbows comfortable."],[])
+      ex("diamond","Diamond Push-Ups","Back of arms (triceps)","3 sets × 8-10 reps",
+        ["Hands close together under your chest, thumbs and index fingers making a diamond. Lower slowly with elbows tucked.",
+         "Stop 1 rep short of failure. Drop to your knees if your form breaks."],[]),
+      ex("lateral-raises","Strict DB Lateral Raises + Wall Isometric Hold","Shoulders","3 sets × 10-12 reps (~5-6 kg per hand)",
+        ["Stand tall, a dumbbell in each hand, raise your arms out to the sides to shoulder height with no swinging, and lower slowly.",
+         "After the final set: stand side-on to a wall, press the back of your hand into it as if raising your arm, and hold for 15 seconds per arm."],[])
     ],
     body:[
-      ex("bw-y-t-w","Prone Floor Y-T-Ws (warm-up)","Upper back & posture","2 rounds × 8 reps per letter",
-        ["Lie face down, arms reaching long. Lift into a Y, then a T, then a W, squeezing your shoulder blades.",
-         "Move slowly and pause 1 second at the top of each rep."],[]),
-      ex("bw-decline-pushups","Decline Push-ups","Upper chest & shoulders","3 sets × 8-12 reps",
-        ["Feet on a sturdy bed or chair, hands on the floor, body straight. Lower for 3 seconds and push back up."],[]),
-      ex("bw-pike-pushups","Pike Push-ups","Shoulders","3 sets × 6-10 reps",
-        ["Hips high so your body forms an upside-down V.",
-         "Lower your head toward the floor between your hands for 3 seconds, then push back up."],
+      ex("pike-feet-up","Pike Push-Ups (Feet Elevated)","Shoulders","4 sets × 6-8 reps",
+        ["Feet on a sturdy bed or chair, hips high in an upside-down V.",
+         "Lower your head toward the floor for 3 seconds, pause, then push up."],
         [V("shEnAXgc9y4","Form video")]),
-      ex("bw-diamond","Diamond Push-ups","Back of arms (triceps)","3 sets × 6-10 reps",
-        ["Hands close together under your chest, thumbs and index fingers making a diamond.",
-         "Lower slowly with elbows tucked close, then push up. Drop to your knees if your form breaks."],[]),
-      ex("bw-sphinx","Sphinx Push-ups (Bodyweight Tricep Extensions)","Back of arms (triceps)","3 sets × 6-8 reps",
-        ["Forearms on the floor in a plank. Press into your hands to straighten into a high plank, then lower back to your forearms with control.",
-         "Keep it slow and stop if your wrists or elbows complain."],[])
+      ex("db-floor-press","Decline Push-Ups (instead of floor press)","Chest & arms","4 sets × 6-8 reps",
+        ["Feet on a bed or chair, hands on the floor, body straight. Lower for 3 seconds, pause, push up."],[]),
+      ex("diamond","Diamond Push-Ups","Back of arms (triceps)","3 sets × 8-10 reps",
+        ["Hands close together under your chest. Lower slowly with elbows tucked. Stop 1 rep short of failure."],[]),
+      ex("lateral-raises","Wall Isometric Lateral Hold","Shoulders","3 sets × 15 sec per arm",
+        ["Stand side-on to a wall, press the back of your hand into it as if raising your arm, and hold steady."],[])
     ]
   },
   mon:{
-    name:"Monday", title:"Rest & Reset", sub:"College day - recovery", type:"rest",
+    name:"Monday", title:"Active Recovery", sub:"College day · 10 min after college", type:"rest",
     items:[
-      {id:"walk", text:"20-30 minute easy walk", hint:"Keep it relaxed - this is recovery."},
-      {id:"stretch", text:"Light stretching at night", hint:"5-10 minutes is enough."},
-      {id:"chin-tucks", text:"Gentle Chin Tucks: 2 sets × 10 reps", hint:"Sit tall, glide your chin straight back like making a double chin, hold 2 seconds, release. No force, no pain."},
-      {id:"targets", text:"Hit your protein, water and sleep targets", hint:"115-135 g protein, 3-3.5 L water, wind down before midnight."}
+      {id:"mobility", text:"10 min light mobility & posture reset (after college, about 5-6 PM)", hint:"Easy effort. This is recovery."},
+      {id:"neck", text:"4-Way Manual Neck Isometrics: 2 sets × 15 sec per side", hint:"Press your hand against your head (front, back, left, right) at 60% effort. No jerking."},
+      {id:"fingers", text:"Finger Flashes (rapid hand opens): 3 sets × 60 fast reps", hint:"Make a tight fist, then spread your fingers wide, fast."},
+      {id:"targets", text:"Hit your protein and water targets", hint:"110-130 g protein, 3-3.5 L water."}
     ]
   },
   tue:{
     name:"Tuesday", title:"Morning Cycling", sub:"Before college", type:"cycle",
     items:[
-      {id:"ride", text:"35-45 minute steady ride before heading out for college", hint:"Firm but comfortable pace."},
-      {id:"snack", text:"Small bite 15-20 minutes beforehand", hint:"A banana or a few soaked almonds/dates with water for steady energy."}
+      {id:"ride", text:"35-40 minute steady, brisk ride before college", hint:"Firm but comfortable pace."},
+      {id:"snack", text:"Small bite 15-20 minutes beforehand", hint:"A banana or a few soaked dates with water."}
     ]
   },
   wed:{
-    name:"Wednesday", title:"Pull + Biceps/Forearms + Core", sub:"Back, arms, forearms, core · 5 moves", type:"workout",
+    name:"Wednesday", title:"Upper Pull + Arms & Forearms", sub:"Back, biceps, forearms · 5 moves", type:"workout",
     equip:[
-      ex("back-widows","Back Widows + Prone Lat Pull-Downs (warm-up)","Upper back & posture","2 rounds × 10 reps each",
-        ["Back Widows: lie face down, arms bent at your sides like a goalpost. Lift your chest slightly and squeeze your shoulder blades together, then slide your arms back toward your hips.",
-         "Prone Lat Pull-Downs: lie face down with arms reaching long overhead. Pull your elbows down toward your ribs as if pulling a bar, squeezing your back. No bar, no weight.",
-         "Go slow and keep your neck long and relaxed."],[]),
-      ex("pullups","Doorway Pull-ups or Chin-ups","Upper back & V-taper","4 sets × max clean reps (leave 1 rep in the tank)",
-        ["Grip the bar slightly wider than shoulders (palms away for pull-ups, or palms toward you for chin-ups).",
-         "Pull your chest up toward the bar without kicking your legs, and lower for a slow 3-second count. If full reps are too heavy, jump up and do 4-5 slow lowers."],
+      ex("back-widows","Back Widows (warm-up)","Upper back & posture","2 sets × 12 reps",
+        ["Lie face down, arms bent at your sides like a goalpost. Lift your chest slightly, squeeze your shoulder blades together hard for 2 seconds, and slide your arms back toward your hips."],[]),
+      ex("pullups","Strict Pull-Ups (or slow 4s negatives)","Upper back & V-taper","4 sets × 5-8 reps",
+        ["Grip the doorway bar slightly wider than shoulders. Pull your chest up with no kicking, and lower for a slow count.",
+         "If full reps are too heavy, jump up and lower yourself for 4 seconds."],
         [V("I3vH43n7n2Q","Pull-up form"), V("gbPURTSxQLY","Slow lowers (beginner)")]),
-      ex("one-arm-row","One-Arm Dumbbell Row","Mid-back","3 sets × 10-12 reps per arm",
-        ["Place one knee and one hand on your bed or a sturdy chair so your back is flat like a tabletop.",
-         "Pull a dumbbell up toward your hip (elbow tucked close), squeeze your back, and lower slowly."],
+      ex("one-arm-row","One-Arm DB Row","Mid-back","4 sets × 6-8 reps per arm (~7-8 kg)",
+        ["Place one knee and one hand on your bed or a sturdy chair so your back is flat.",
+         "Pull the dumbbell to your hip, squeeze your back, and lower for 3 seconds."],
         [V("epSR-ma7BsY","Form video")]),
-      ex("curls","Biceps & Forearms: Curls, Hammer Curls, Wrist Work","Biceps & forearms","Curls 3 × 10-12, hammer 2 × 10-12, wrist 2 × 15 each",
-        ["Dumbbell curls and hammer curls: elbows pinned at your sides, no swinging, slow 3-second lowering.",
-         "Self-resisted wrist curls and extensions: rest your forearm on your thigh, palm up, and curl your wrist up while the other hand pushes down for resistance. Flip palm down for extensions. Use moderate pressure only.",
-         "No dumbbells handy? Do seated leg-resisted curls: sit, hook your foot over your wrist and curl against the leg, or curl one hand against the other."],
-        [V("b0pZWf3vfRk","Bicep curl form"), V("zC3nLlEvin4","Hammer curl form")]),
-      ex("core-finisher","Core Finisher: Hollow Body Hold + Lying Leg Raises","Core","3 rounds × 20-30 sec hold + 10-12 raises",
-        ["Hollow Body Hold: lie on your back, press your lower back into the floor, lift your shoulders and straight legs a few inches, and hold. Bend your knees to make it easier.",
-         "Lying Leg Raises: legs straight, lower them slowly without touching the floor, then lift. Keep your lower back pressed down."],
-        [V("0tzBVqiDwSs","Leg raises")])
+      ex("curls","Light Extender Bar Curls or Self-Resisted Curls","Biceps","3 sets × 6-8 strict reps",
+        ["Elbows pinned at your sides, no swinging, slow 3-second lowering. Use the foam extender bar with light weight only.",
+         "Or curl one hand against the resistance of the other hand."],
+        [V("b0pZWf3vfRk","Bicep curl form")]),
+      ex("wrists","Self-Resisted Wrist Curls & Extensions","Forearms","3 sets × 12 reps each way",
+        ["Rest your forearm on your thigh, palm up, and curl your wrist up while the other hand pushes down. Flip palm down for extensions. Moderate pressure only."],[])
     ],
     body:[
-      ex("bw-back-widows","Back Widows + Prone Lat Pull-Downs (warm-up)","Upper back & posture","2 rounds × 10 reps each",
-        ["Back Widows: face down, arms like a goalpost, lift your chest slightly, squeeze your shoulder blades and slide your arms back to your hips.",
-         "Prone Lat Pull-Downs: face down, arms long overhead, pull your elbows to your ribs. No weight."],[]),
-      ex("bw-table-rows","Under-Table Rows","Back & arms","4 sets × 8-12 reps",
-        ["Lie under a sturdy table, grip the edge, and pull your chest up to it. Lower with control."],
+      ex("back-widows","Back Widows (warm-up)","Upper back & posture","2 sets × 12 reps",
+        ["Face down, arms like a goalpost, lift your chest slightly, squeeze your shoulder blades for 2 seconds and slide your arms back."],[]),
+      ex("pullups","Strict Pull-Ups (or slow 4s negatives)","Upper back & V-taper","4 sets × 5-8 reps",
+        ["Grip the doorway bar slightly wider than shoulders. Pull up with no kicking, lower slowly."],
+        [V("I3vH43n7n2Q","Pull-up form"), V("gbPURTSxQLY","Slow lowers (beginner)")]),
+      ex("one-arm-row","Under-Table Rows","Mid-back","4 sets × 6-8 reps",
+        ["Lie under a sturdy table, grip the edge, pull your chest up to it, lower for 3 seconds."],
         [V("OYUxXMGVuuU","Form video")]),
-      ex("bw-doorframe-rows","Doorframe Rows","Back","3 sets × 12 reps per side",
-        ["Stand in a doorway holding the frame edge, lean back with straight arms, and pull your body in."],
-        [V("yeJARDrk1R8","Form video")]),
-      ex("bw-arms","Self-Resisted Biceps & Forearms","Biceps & forearms","2 × 10-12 curls per arm, 2 × 15 wrist moves each",
-        ["Seated leg-resisted curl: sit, hook your foot over your wrist and curl your hand up against your leg's resistance. Or press one hand against the other.",
-         "Self-resisted wrist curls and extensions: forearm on your thigh, the other hand pushes against the moving hand. Moderate pressure only."],[]),
-      ex("bw-core","Core Finisher: Hollow Body Hold + Lying Leg Raises","Core","3 rounds × 20-30 sec hold + 10-12 raises",
-        ["Hollow hold: lower back pressed into the floor, shoulders and straight legs a few inches up. Bend your knees to make it easier.",
-         "Leg raises: lower slowly, no touching the floor."],
-        [V("0tzBVqiDwSs","Leg raises")])
+      ex("curls","Self-Resisted Curls","Biceps","3 sets × 6-8 strict reps",
+        ["Curl one hand up while the other hand pushes down against it. Slow 3-second lowering."],[]),
+      ex("wrists","Self-Resisted Wrist Curls & Extensions","Forearms","3 sets × 12 reps each way",
+        ["Forearm on your thigh, the other hand resists the moving hand. Moderate pressure only."],[])
     ]
   },
   thu:{
-    name:"Thursday", title:"Legs & Lower Body", sub:"Thighs, glutes, calves + hands & neck · 5 moves", type:"workout",
+    name:"Thursday", title:"Legs & Posterior Chain", sub:"Thighs, glutes, calves, core · 4 moves", type:"workout",
     equip:[
-      ex("goblet-squats","Goblet Squats","Thighs & glutes","3 sets × 12-15 reps",
-        ["Hold one dumbbell vertically against your chest with both hands.",
-         "Feet shoulder-width apart; sit back and down with a slow 3-second descent, chest tall and heels flat, then push through your heels to stand."],
-        [V("9KzZD_n2r64","Form video")]),
-      ex("db-rdl","Dumbbell Romanian Deadlifts","Back of thighs","3 sets × 10-12 reps",
-        ["Hold dumbbells in front of your thighs with knees slightly unlocked.",
-         "Keep your back flat and push your hips straight back, lowering the weights along your shins until you feel a stretch in the back of your thighs, then stand tall."],
-        [V("hu3jRvTc_po","Form video")]),
-      ex("split-squats","Split Squats","Single-leg strength","3 sets × 8-10 reps per leg",
-        ["Hold dumbbells at your sides, step one foot forward and lower your back knee toward the floor until both knees reach about 90 degrees.",
-         "Push through the front heel to stand."],
-        [V("m8mQ_92_Ylg","Form video")]),
-      ex("calf-raises","Weighted Calf Raises","Lower legs","3 sets × 15-20 reps",
-        ["Hold dumbbells at your sides, rise high onto your tiptoes, pause 1 second at the top, and lower slowly."],
+      ex("bulgarian","Bulgarian Split Squats","Thighs & glutes","3 sets × 6-8 reps per leg (bodyweight or light/moderate DBs)",
+        ["Put your back foot on a bed or chair behind you. Lower your back knee toward the floor for 3 seconds, front heel flat, then push up through the front heel."],
+        [V("m8mQ_92_Ylg","Split squat form")]),
+      ex("sl-bridge","Single-Leg Glute Bridge / Hip Thrust","Glutes","3 sets × 8-10 reps per leg (DB resting on hips)",
+        ["Lie on your back, one foot flat, the other leg straight. Drive your hips up and squeeze at the top, then lower slowly. Rest a dumbbell on your hips when it gets easy."],
+        [V("wPM8icPu6H8","Glute bridge form")]),
+      ex("sl-calf","Single-Leg Calf Raises","Calves","3 sets × 12 reps per leg (~6-8 kg DB, 2s pause)",
+        ["Hold one dumbbell, rise high on one foot, pause 2 seconds at the top, and lower slowly."],
         [V("k8ipHzKeAkQ","Form video")]),
-      ex("hands-neck","Hands & Neck Finisher","Fingers, wrists & neck","5-8 min, easy effort",
-        ["Finger Flashes: make a tight fist, then spread your fingers wide. 2 × 20 reps.",
-         "Palm Raises: palms flat on the floor or a table, lift your palms up while the fingertips stay down, then lower. 2 × 10. Fingertip Push-ups: start on your knees, a few reps only, and add reps slowly over weeks.",
-         "Chin Tucks: 2 × 10 gentle reps. 4-Way Neck Isometrics: press your hand against your head (front, back, left, right) with moderate pressure, hold 5 seconds each way. Do not yank or push hard."],[])
+      ex("hollow","Hollow Body Hold","Core","3 sets × 45 sec",
+        ["Lie on your back, press your lower back into the floor, lift your shoulders and straight legs a few inches, and hold. Bend your knees to make it easier."],[])
     ],
     body:[
-      ex("bw-squats","Bodyweight Squats","Thighs & glutes","3 sets × 15-20 reps",
-        ["Feet shoulder-width apart, sit your hips back and down for 3 seconds, chest tall, heels flat."],
-        [V("PlDqgNcJJ2U","Form video")]),
-      ex("bw-rev-lunges","Reverse Lunges","Legs","3 sets × 10 reps per leg",
-        ["Step backward into a lunge, lower until both knees are near 90 degrees, push back up."],
-        [V("Q2k3kYbtOcI","Form video")]),
-      ex("bw-glute-bridges","Glute Bridges","Glutes","3 sets × 15 reps",
-        ["Lie on your back, knees bent, drive your hips up and squeeze at the top."],
-        [V("wPM8icPu6H8","Form video")]),
-      ex("bw-calf-raises","Standing Calf Raises","Calves","3 sets × 20 reps",
-        ["Rise high onto your tiptoes, pause 1 second at the top, lower slowly."],
+      ex("bulgarian","Bulgarian Split Squats (bodyweight)","Thighs & glutes","3 sets × 6-8 reps per leg",
+        ["Back foot on a bed or chair. Lower for 3 seconds, then push up through the front heel."],
+        [V("m8mQ_92_Ylg","Split squat form")]),
+      ex("sl-bridge","Single-Leg Glute Bridge","Glutes","3 sets × 8-10 reps per leg",
+        ["One foot flat, other leg straight. Drive your hips up, squeeze, lower slowly."],
+        [V("wPM8icPu6H8","Glute bridge form")]),
+      ex("sl-calf","Single-Leg Calf Raises","Calves","3 sets × 12 reps per leg (2s pause)",
+        ["Rise high on one foot, pause 2 seconds, lower slowly."],
         [V("k8ipHzKeAkQ","Form video")]),
-      ex("bw-hands-neck","Hands & Neck Finisher","Fingers, wrists & neck","5-8 min, easy effort",
-        ["Finger Flashes: tight fist, then spread fingers wide. 2 × 20.",
-         "Palm Raises: palms flat on a table, lift palms while fingertips stay down. 2 × 10. Fingertip Push-ups from your knees, a few reps only.",
-         "Chin Tucks 2 × 10, and 4-Way Neck Isometrics: hand pressed against your head, hold 5 seconds each direction, moderate pressure, no yanking."],[])
+      ex("hollow","Hollow Body Hold","Core","3 sets × 45 sec",
+        ["Lower back pressed into the floor, shoulders and straight legs a few inches up. Hold."],[])
     ]
   },
   fri:{
-    name:"Friday", title:"Cycling", sub:"Steady ride or intervals", type:"cycle",
+    name:"Friday", title:"Cycling + Core Armor", sub:"Day 1 · hard ride, then core", type:"cycle",
     items:[
-      {id:"ride-a", text:"Option A: 45-50 minute steady ride", hint:"Firm, sweating pace. Pick A or B."},
-      {id:"ride-b", text:"Option B (time-saver): 25 minute intervals", hint:"Pedal hard and fast for 1 minute, then easy for 2 minutes, and repeat."}
+      {id:"ride", text:"35-45 min hard ride: 10 min warm-up, 20 min fast tempo / sprint intervals, 10 min cool-down", hint:"Push the middle 20 minutes."},
+      {id:"hollow", text:"Hollow Body Hold: 3 sets × 45 sec (15 sec rest)", hint:"Lower back pressed into the floor. Bend your knees to make it easier."},
+      {id:"taps", text:"Plank with Shoulder Taps: 3 sets × 20 slow taps", hint:"Tap each shoulder without rocking your hips."},
+      {id:"legraise", text:"Lying Leg Raises: 3 sets × 12 reps (3s slow lowering, heels off floor)", hint:"Keep your lower back pressed down."}
     ]
   },
   sat:{
-    name:"Saturday", title:"Full-Body Athletic Mix + Core", sub:"Circuit day · 5 moves", type:"workout",
-    circuitNote:"Do these 5 moves back-to-back with 30 seconds rest between moves. Rest 90 seconds after finishing all 5. Repeat 3 rounds.",
+    name:"Saturday", title:"Full-Body Density & Grip", sub:"Pull, push, legs, grip · 4 moves", type:"workout",
     equip:[
-      ex("thrusters","Dumbbell Thrusters","Squat + overhead press","8-10 reps",
-        ["Hold dumbbells at shoulders, squat down, and as you stand up, press the weights straight overhead in one smooth motion. Moderate weight."],
-        [V("LA885CMp1yw","Form video")]),
-      ex("pike-pushups","Pike Push-ups","Shoulders","6-10 reps",
-        ["Hips high in an upside-down V. Lower your head toward the floor between your hands for 3 seconds, then push back up."],
-        [V("shEnAXgc9y4","Form video")]),
-      ex("rev-lunges","Dumbbell Reverse Lunges","Legs","8 reps per leg",
-        ["Hold dumbbells at your sides, step backward into a lunge, and stand back up."],
-        [V("Q2k3kYbtOcI","Form video")]),
-      ex("archer-pushups","Archer Push-ups (controlled)","Chest & shoulders","4-5 reps per side",
-        ["Start with hands wide. Lower toward one hand while the other arm stays long and straight, then push back up and switch sides.",
-         "Ease in: do these slowly, keep the straight arm slightly bent, and make it easier with your knees down. Stop if your elbow or wrist feels sharp."],[]),
-      ex("plank-taps","Plank with Shoulder Taps","Core & shoulder stability","20 taps (10 per side)",
-        ["High plank with feet slightly wider than hips. Tap one shoulder with the opposite hand, keeping your hips from rocking. Alternate sides slowly."],[])
+      ex("pullups-s","Strict Pull-Ups or Chin-Ups","Back & arms","4 sets × 5-8 reps (dead hang start)",
+        ["Start from a full dead hang. Pull your chest to the bar with no kicking, lower for 3 seconds."],
+        [V("I3vH43n7n2Q","Pull-up form"), V("gbPURTSxQLY","Slow lowers (beginner)")]),
+      ex("archer","Archer Push-Ups (or Feet-Elevated Push-Ups)","Chest & shoulders","3 sets × 6-8 reps per side",
+        ["Hands wide. Lower toward one hand while the other arm stays long and straight, then push up and switch sides.",
+         "Too hard? Do feet-elevated push-ups instead. Stop if a wrist or elbow feels sharp."],[]),
+      ex("sl-rdl","Single-Leg RDL or Split Squat","Legs & balance","3 sets × 6-8 per leg (1 DB, ~6-8 kg)",
+        ["Hold one dumbbell. Hinge forward on one leg, back flat, other leg reaching back, then stand tall. Or do a split squat holding the dumbbell."],
+        [V("hu3jRvTc_po","RDL form")]),
+      ex("grip","Dead Hang or Farmer's Carry","Grip & forearms","3 sets × 30-45 sec (moderate DBs)",
+        ["Hang from the bar with straight arms, or walk holding a moderate dumbbell in each hand with tall posture. Keep the loads PVC-safe."],[])
     ],
     body:[
-      ex("bws-pushups","Push-ups","Chest & core","10-15 reps",
-        ["Body straight from head to heels; drop to knees if form breaks."],
-        [V("WDIpL0pjun0","Form video")]),
-      ex("bws-squats","Squats","Legs","15 reps",
-        ["Feet shoulder-width apart, sit back and down, chest tall."],
-        [V("PlDqgNcJJ2U","Form video")]),
-      ex("bws-archer","Archer Push-ups (controlled)","Chest & shoulders","4-5 reps per side",
-        ["Hands wide. Lower toward one hand with the other arm long and straight, then push up and switch. Knees down to make it easier. Ease in and stop if a joint feels sharp."],[]),
-      ex("bws-lunges","Reverse Lunges","Legs","8 reps per leg",
-        ["Step backward into a lunge, lower with control, push back up."],
-        [V("Q2k3kYbtOcI","Form video")]),
-      ex("bws-taps","Plank with Shoulder Taps","Core & shoulder stability","20 taps (10 per side)",
-        ["High plank, feet slightly wide. Tap each shoulder with the opposite hand without rocking your hips."],[])
-    ],
-    circuitNoteBody:"3 rounds: 10-15 push-ups, 15 squats, 4-5 archer push-ups per side, 8 reverse lunges per leg, 20 shoulder taps. Move straight through; rest as needed between rounds."
+      ex("pullups-s","Strict Pull-Ups or Chin-Ups","Back & arms","4 sets × 5-8 reps (dead hang start)",
+        ["Full dead hang start. Chest to the bar, lower for 3 seconds."],
+        [V("I3vH43n7n2Q","Pull-up form"), V("gbPURTSxQLY","Slow lowers (beginner)")]),
+      ex("archer","Archer Push-Ups (or Feet-Elevated Push-Ups)","Chest & shoulders","3 sets × 6-8 reps per side",
+        ["Hands wide, lower toward one hand with the other arm straight, push up and switch."],[]),
+      ex("sl-rdl","Split Squat (bodyweight)","Legs","3 sets × 6-8 per leg",
+        ["Step one foot forward, lower your back knee toward the floor, push through the front heel."],
+        [V("m8mQ_92_Ylg","Split squat form")]),
+      ex("grip","Dead Hang","Grip & forearms","3 sets × 30-45 sec",
+        ["Hang from the bar with straight arms and a tight core."],[])
+    ]
   }
 };
 
 /* ---------------- FOOD DATA ---------------- */
 
 var HABITS = [
-  {id:"h1", text:"Drank 3+ liters of water"},
-  {id:"h2", text:"Hit protein at breakfast, lunch and dinner"},
-  {id:"h3", text:"Zero sugary cold drinks or fried fast food"},
-  {id:"h4", text:"Completed scheduled workout / cycling / football (or active rest)"},
-  {id:"h5", text:"Dinner finished 2-3 hours before bed & asleep before midnight"}
+  {id:"h1", text:"Drank 3-3.5 liters of water"},
+  {id:"h2", text:"Hit protein: eggs, soya, chicken/fish/paneer, dal + curd"},
+  {id:"h3", text:"No sugary drinks, fried evening snacks or late-night binges"},
+  {id:"h4", text:"Completed scheduled workout / cycling / football"},
+  {id:"h5", text:"Dinner finished 2-3 hours before sleep"}
 ];
 
 var MEALS = [
-  {id:"morning", name:"Morning", when:"on wake-up", items:[
-    {id:"m1", text:"2 glasses of plain water + black coffee or plain tea (minimal sugar)"},
-    {id:"m2", text:"Tuesday ride days: 1 banana or a few soaked almonds/dates with water, 15-20 min before riding"}
+  {id:"anchors", name:"Daily home protein anchors", when:"target 110-130 g protein a day", items:[
+    {id:"a1", text:"4-6 whole eggs (or 2 whole + 4 egg whites): about 24-36 g protein"},
+    {id:"a2", text:"50-60 g dry soya chunks (boiled, squeezed dry, cooked in a simple homestyle sabzi without packet masalas): about 26-30 g protein"},
+    {id:"a3", text:"150-200 g chicken breast, fish or paneer at lunch/dinner: about 30-40 g protein"},
+    {id:"a4", text:"Dal + curd (dahi) + normal rice/roti portions: about 20-25 g protein"}
   ]},
-  {id:"breakfast", name:"Breakfast", when:"high-protein start", items:[
-    {id:"b1", text:"Option A: 3-4 whole eggs (boiled/omelette/bhurji) + 1-2 rotis or 2 whole-wheat toast slices"},
-    {id:"b2", text:"Option B (veg): 1 bowl soaked moong/chana sprouts with onion/lemon + 1 bowl curd or 1 glass milk + 1-2 rotis"}
-  ]},
-  {id:"lunch", name:"Lunch", when:"fuel for the afternoon", items:[
-    {id:"l1", text:"1-1.5 katori steamed rice (or 2-3 rotis)"},
-    {id:"l2", text:"1 large bowl of thick dal"},
-    {id:"l3", text:"Chicken curry (light oil) / fish / eggs / paneer / soya chunks + cooked sabzi + cucumber-tomato salad"}
-  ]},
-  {id:"snack", name:"Evening snack", when:"4:00 - 5:30 PM", items:[
-    {id:"s1", text:"1 seasonal fruit (banana/apple/guava) + a handful of roasted chana, peanuts or makhana"},
-    {id:"s2", text:"Week 3+ (Mon/Tue college days): 1 scoop whey in water around 3:30-4:30 PM to stop junk cravings"}
-  ]},
-  {id:"dinner", name:"Dinner", when:"light & early, 2-3 hours before sleep", items:[
-    {id:"d1", text:"1-2 rotis (or 1 small katori rice) + chicken/eggs/fish/paneer/soya + plenty of cooked vegetables"},
-    {id:"d2", text:"No heavy fried food, no sugary drinks, no late-night snacks"}
+  {id:"habits", name:"Lean & non-puffy eating habits", when:"every day", items:[
+    {id:"e1", text:"Keep dinner portions of rice/roti moderate and finish 2-3 hours before sleep"},
+    {id:"e2", text:"Drink 3-3.5 liters of water daily"},
+    {id:"e3", text:"Avoid sugary drinks, fried evening snacks, and heavy late-night salt/carb binges"}
   ]}
 ];
 
 var PROTEIN_SOURCES = [
-  {n:"Whole eggs", d:"~6 g protein per egg - boiled, bhurji, or omelette with minimal oil."},
-  {n:"Soya chunks", d:"~50 g protein per 100 g dry - soak, squeeze, add to sabzi, curry or rice."},
-  {n:"Chicken breast / fish", d:"~25-30 g protein per 100 g cooked - light home-style gravy or pan-seared."},
-  {n:"Paneer / curd / milk", d:"Great vegetarian protein and calcium sources."},
-  {n:"Dal, chana & sprouts", d:"Steady protein + fiber to keep hunger low."},
-  {n:"Roasted chana / makhana / peanuts", d:"Smart evening snacks instead of fried street food or sugary biscuits."}
+  {n:"Whole eggs", d:"About 6 g protein per egg. 4-6 a day, or 2 whole + 4 whites."},
+  {n:"Dry soya chunks", d:"50-60 g a day, boiled and squeezed dry, in a simple sabzi."},
+  {n:"Chicken breast, fish or paneer", d:"150-200 g at lunch or dinner."},
+  {n:"Dal + curd + rice/roti", d:"About 20-25 g protein with normal portions."}
 ];
 
 var PHASES = [
-  {id:"p1", fromWeek:1, toWeek:2, tag:"Weeks 1-2", name:"Zero supplements - foundation phase",
-   lines:["Take nothing. Focus 100% on home food, water, sleep and building the workout habit.",
-          "Let your stomach adjust to clean eating and learn to hit protein goals with real food first."]},
-  {id:"p2", fromWeek:3, toWeek:4, tag:"Week 3 onward", name:"Whey protein - convenience",
-   lines:["Start only after 2 consistent weeks of training and clean eating, when budget allows a reputable, lab-tested brand (skip ultra-cheap/unverified powders).",
-          "1 scoop daily (~24-25 g protein) in 200-250 ml cold water.",
-          "Best timing: within 30-60 min after training, or during afternoon college hours (Mon/Tue) in a shaker bottle."]},
-  {id:"p3", fromWeek:5, toWeek:8, tag:"Week 5 onward", name:"Creatine monohydrate - strength & tone",
-   lines:["Start after 1 full month of consistent workouts.",
-          "3-5 g daily (1 small level scoop) every single day, including rest days. No loading phase needed.",
-          "Anytime of day with a meal or post-workout shake. Creatine pulls water inside muscle cells (firmer, more defined look) - drink 3+ liters of water daily."]},
-  {id:"p4", fromWeek:9, toWeek:999, tag:"Month 2+", name:"Optional health support - only if needed",
-   lines:["Black coffee / plain tea 20-30 min before workouts or rides as a natural, cheap energy boost.",
-          "Vitamin D3 + K2 / Omega-3 fish oil: optional if you get little morning sunlight or rarely eat fatty fish."]}
+  {id:"p1", fromWeek:1, toWeek:1, tag:"Week 1", name:"100% home protein, zero supplements",
+   lines:["Take no supplements. All protein comes from home food.",
+          "Target 110-130 g protein a day, 3-3.5 L water. Goal: steady fat loss toward 70 kg."]},
+  {id:"p2", fromWeek:2, toWeek:999, tag:"Week 2 upgrade", name:"Add 1 scoop of whey",
+   lines:["Introduce 1 scoop of whey protein to replace a heavy food portion, or to cover busy Mon/Tue college afternoons."]}
 ];
 
-var SKIP = ["Fat burners","Testosterone boosters","Mass gainers","BCAA powders"];
+var SKIP = ["Sugary drinks","Fried evening snacks","Heavy late-night salt/carb binges"];
 
 /* ---------------- NAV ---------------- */
 
