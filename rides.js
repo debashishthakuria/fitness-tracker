@@ -41,10 +41,10 @@ function tiles(){
 
 function parseDur(v){
   v=String(v||"").trim(); if(!v) return 0;
+  if(!/^\d+(:\d+){1,2}$/.test(v)) return -1; /* needs a colon: 35:40 or 1:05:30 */
   var p=v.split(":").map(Number);
-  if(p.some(function(n){return isNaN(n)||n<0;})) return 0;
-  if(p.length===1) return Math.round(p[0]*60);
-  if(p.length===2) return p[0]*60+p[1];
+  if(p.length===2){ if(p[1]>59) return -1; return p[0]*60+p[1]; }
+  if(p[1]>59||p[2]>59) return -1;
   return p[0]*3600+p[1]*60+p[2];
 }
 function todayISO(){ return FT.todayStr(); }
@@ -246,7 +246,7 @@ function renderForm(id){
   h+='<div class="card formcard">'+
     '<label class="flab">Date<input type="date" id="fDate" class="dateinput" value="'+(r?FT.todayStr().slice(0,0)+isoOf(r.start):todayISO())+'"></label>'+
     '<div class="frow"><label class="flab">Distance (km)<input type="number" inputmode="decimal" step="0.01" min="0" id="fKm" class="dateinput" placeholder="13.10" value="'+val(r?+(r.dist/1000).toFixed(2):"")+'"></label>'+
-    '<label class="flab">Time (min:sec)<input type="text" inputmode="numeric" id="fTime" class="dateinput" placeholder="48:45" value="'+(r?fmtT(r.moving):"")+'"></label></div>'+
+    '<label class="flab">Time (min:sec)<span class="timerow" style="display:flex;gap:8px;align-items:center"><input type="text" inputmode="numeric" id="fTime" class="dateinput" placeholder="48:45" value="'+(r?fmtT(r.moving):"")+'"><button type="button" class="btn ghost" id="fColon" style="min-width:52px;padding:0 14px;font-size:22px;font-weight:700">:</button></span></label></div>'+
     '<div class="frow"><label class="flab">Avg speed (km/h)<input type="number" inputmode="decimal" step="0.01" min="0" id="fAvg" class="dateinput" placeholder="auto" value="'+val(r&&r.avgKmh!=null?+r.avgKmh.toFixed(2):"")+'"></label>'+
     '<label class="flab">Max speed (km/h)<input type="number" inputmode="decimal" step="0.01" min="0" id="fMax" class="dateinput" placeholder="29.76" value="'+val(r&&r.max?+kmh(r.max).toFixed(2):"")+'"></label></div>'+
     '<div class="frow"><label class="flab">Calories (kcal)<input type="number" inputmode="numeric" min="0" id="fCal" class="dateinput" placeholder="424" value="'+val(r&&r.cal)+'"></label>'+
@@ -255,13 +255,20 @@ function renderForm(id){
     '<div class="rrow"><button class="btn orange" id="fSave">Save ride</button><button class="btn ghost" id="fCancel">Cancel</button></div></div>';
   view.innerHTML=h;
   document.getElementById("fCancel").onclick=function(){ r?renderAnalysis(r.id):renderHome(); };
+  var fc=document.getElementById("fColon"), ft=document.getElementById("fTime");
+  fc.onmousedown=function(e){ e.preventDefault(); };
+  fc.onclick=function(){
+    var a=ft.selectionStart, b=ft.selectionEnd; if(a==null){ a=b=ft.value.length; }
+    ft.value=ft.value.slice(0,a)+":"+ft.value.slice(b);
+    ft.focus(); try{ ft.setSelectionRange(a+1,a+1); }catch(e){}
+  };
   document.getElementById("fSave").onclick=function(){
     var err=document.getElementById("fErr"); err.textContent="";
     var km=parseFloat(document.getElementById("fKm").value), sec=parseDur(document.getElementById("fTime").value);
     var ds=document.getElementById("fDate").value;
     if(!ds){ err.textContent="Pick a date."; return; }
     if(!(km>0)||km>500){ err.textContent="Enter the distance in km."; return; }
-    if(!(sec>0)){ err.textContent="Enter the time like 48:45 (min:sec) or 1:05:30."; return; }
+    if(!(sec>0)){ err.textContent="Enter the time with a colon, like 48:45 (min:sec) or 1:05:30. Tap the : button."; return; }
     var avg=parseFloat(document.getElementById("fAvg").value), mx=parseFloat(document.getElementById("fMax").value);
     var cal=parseInt(document.getElementById("fCal").value,10), hr=parseInt(document.getElementById("fHr").value,10);
     var p=ds.split("-"), start=new Date(+p[0],+p[1]-1,+p[2],12,0,0).getTime();
@@ -271,8 +278,18 @@ function renderForm(id){
     var all=loadRides();
     if(r){ all=all.map(function(x){ return x.id===r.id?rec:x; }); } else { all.push(rec); }
     saveRides(all);
+    tickRoutineRide(ds);
     renderAnalysis(rec.id);
   };
+}
+function tickRoutineRide(ds){
+  try{
+    var S=FT.load(), plan=FT.planFor(S), k=FT.dayKeyOf(ds), d=plan[k], wk=FT.weekKey(ds), ch=false;
+    if(!d) return;
+    if(d.type==="cycle"){ d.items.forEach(function(it){ if(it.id==="ride"){ S.ticks[wk+"|"+k+"|"+it.id]=true; ch=true; } }); }
+    else if(d.custom){ var l=(d.equip||[]); l.forEach(function(it){ if(/ride|cycl|bike/i.test(it.name||"")){ S.ticks[wk+"|"+k+"|"+it.id]=true; ch=true; } }); }
+    if(ch) FT.save(S);
+  }catch(e){}
 }
 function isoOf(ts){ var d=new Date(ts); function p(n){return (n<10?"0":"")+n;} return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
 
@@ -377,14 +394,3 @@ function renderAnalysis(id){
 
 renderHome();
 })();
-
-/* Time field: numeric keypad has no colon, so auto-insert it. 4845 -> 48:45, 10530 -> 1:05:30. Always reformats from digits, so a typed colon also works. */
-document.addEventListener("input",function(e){
-  var t=e.target;
-  if(!t||t.id!=="fTime")return;
-  var v=t.value;
-  var d=v.replace(/\D/g,"").slice(0,6);
-  if(d.length<=2){ if(d!==v)t.value=d; return; }
-  var s=d.slice(-2), m=d.slice(-4,-2), h=d.slice(0,-4);
-  t.value=(h?h+":":"")+m+":"+s;
-});
