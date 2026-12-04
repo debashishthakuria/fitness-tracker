@@ -378,12 +378,11 @@ function renderAnalysis(id){
 renderHome();
 })();
 
-/* Time field: numeric keypad has no colon, so auto-insert it. 4845 -> 48:45, 10530 -> 1:05:30. A typed colon is kept. */
+/* Time field: numeric keypad has no colon, so auto-insert it. 4845 -> 48:45, 10530 -> 1:05:30. Always reformats from digits, so a typed colon also works. */
 document.addEventListener("input",function(e){
   var t=e.target;
   if(!t||t.id!=="fTime")return;
   var v=t.value;
-  if(v.indexOf(":")>-1)return;
   var d=v.replace(/\D/g,"").slice(0,6);
   if(d.length<=2){ if(d!==v)t.value=d; return; }
   var s=d.slice(-2), m=d.slice(-4,-2), h=d.slice(0,-4);
