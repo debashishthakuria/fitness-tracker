@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>.ex-steps,.ex-steps.open{display:block;border-top:1px solid rgba(255,255,255,.12);margin-top:12px;padding-top:6px}.ex-steps:before{content:"How to do it";display:block;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,#ff7a1a);margin:4px 0 2px}.mini[data-steps]{display:none}.ex-steps li{color:inherit;opacity:.85}</style>
 </head>
 <body>
 <div id="nav"></div>
@@ -135,6 +136,16 @@
     paintEq();
   }
 
+  var TUT = {
+    "mon|mobility":["Stand tall. Slowly roll your shoulders back 10 times, then forward 10 times.","Tilt your head gently to each side and hold 10 seconds. Never push hard.","Reach both arms overhead, then bend forward slowly and let your arms hang for 20 seconds.","Do 10 slow hip circles each way. Keep every move easy."],
+    "mon|neck":["Sit or stand tall and look straight ahead.","Put your palm on your forehead and push your head into your hand. Your head should not move. Hold 15 seconds.","Repeat with your hand on the back of your head, then on each side above the ear.","Push with about 60% effort. Breathe normally and never jerk."],
+    "mon|fingers":["Hold both hands out in front of you.","Squeeze into a tight fist.","Snap your fingers open as wide as you can.","Keep going fast for 60 reps, rest, and do 3 rounds."],
+    "tue|ride":["Warm up with 5 easy minutes of pedalling.","Then ride at a brisk pace where you can talk only in short sentences.","Keep your back straight, elbows soft and your eyes up on the road.","Finish with 3-5 minutes of easy pedalling and drink some water."],
+    "fri|ride":["Warm up 10 minutes at an easy pace.","Next 20 minutes: ride fast for 1 minute, then easy for 1 minute, and repeat. Or hold one fast, steady pace.","Cool down 10 minutes, slowing down gradually.","Wear a helmet and stay alert on the road."],
+    "fri|hollow":["Lie on your back with your arms stretched overhead.","Press your lower back into the floor and keep it there.","Lift your shoulders and straight legs a few inches off the floor.","Hold for 45 seconds. Bend your knees to make it easier, and rest 15 seconds between sets."],
+    "fri|taps":["Get into a push-up position with your feet a little wider than hip width.","Keep your body in a straight line and squeeze your stomach.","Lift one hand and tap the opposite shoulder, then switch hands.","Go slowly and keep your hips still. Do 20 taps for each set."],
+    "fri|legraise":["Lie on your back with your hands under your hips and your legs straight.","Press your lower back into the floor.","Lift both legs up until they point at the ceiling.","Lower them slowly over 3 seconds. Stop just before your heels touch the floor, then lift again. Do 12 reps."]
+  };
   var exTimers = {};
   function tickKey(id){ return wk+"|"+key+"|"+id; }
 
@@ -180,7 +191,7 @@
         var done = !!S.ticks[tickKey(it.id)];
         h2 += '<div class="tickitem'+(done?' done':'')+'">'+
           '<button class="ex-check" data-tick="'+it.id+'">✓</button>'+
-          '<div><div class="txt">'+FT.esc(it.text)+'</div>'+(it.hint?'<div class="hint">'+FT.esc(it.hint)+'</div>':'')+'</div>'+
+          '<div><div class="txt">'+FT.esc(it.text)+'</div>'+(it.hint?'<div class="hint">'+FT.esc(it.hint)+'</div>':'')+((!p.custom&&TUT[key+"|"+it.id])?'<ul class="ex-steps">'+TUT[key+"|"+it.id].map(function(x){return '<li>'+FT.esc(x)+'</li>';}).join("")+'</ul>':'')+'</div>'+
         '</div>';
       });
       c.innerHTML = h2;
