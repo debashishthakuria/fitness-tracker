@@ -147,6 +147,9 @@
     "fri|legraise":["Lie on your back with your hands under your hips and your legs straight.","Press your lower back into the floor.","Lift both legs up until they point at the ceiling.","Lower them slowly over 3 seconds. Stop just before your heels touch the floor, then lift again. Do 12 reps."]
   };
   var exTimers = {};
+  var TSEC = {"hollow":45,"lateral-raises":15,"grip":45};
+  var TSEC_ITEM = {"mon|mobility":600,"mon|neck":15,"tue|ride":2100,"fri|ride":2400,"fri|hollow":45};
+  var TLBL = {"mon|neck":"15 sec (one side)","tue|ride":"35 min","fri|ride":"40 min"};
   function tickKey(id){ return wk+"|"+key+"|"+id; }
 
   function renderContent(){
@@ -162,6 +165,7 @@
       list.forEach(function(e){
         if(e.group && e.group!==lastGroup){ html += '<div class="grouphead">'+FT.esc(e.group)+'</div>'; }
         if(e.group) lastGroup = e.group;
+        if(!e.timer && TSEC[e.id]) e.timer = TSEC[e.id];
         var done = !!S.ticks[tickKey(e.id)];
         html += '<div class="ex'+(done?' done':'')+'" data-id="'+e.id+'">'+
           '<div class="ex-head">'+
@@ -191,7 +195,7 @@
         var done = !!S.ticks[tickKey(it.id)];
         h2 += '<div class="tickitem'+(done?' done':'')+'">'+
           '<button class="ex-check" data-tick="'+it.id+'">✓</button>'+
-          '<div><div class="txt">'+FT.esc(it.text)+'</div>'+(it.hint?'<div class="hint">'+FT.esc(it.hint)+'</div>':'')+((!p.custom&&TUT[key+"|"+it.id])?'<ul class="ex-steps">'+TUT[key+"|"+it.id].map(function(x){return '<li>'+FT.esc(x)+'</li>';}).join("")+'</ul>':'')+'</div>'+
+          '<div><div class="txt">'+FT.esc(it.text)+'</div>'+(it.hint?'<div class="hint">'+FT.esc(it.hint)+'</div>':'')+((!p.custom&&TUT[key+"|"+it.id])?'<ul class="ex-steps">'+TUT[key+"|"+it.id].map(function(x){return '<li>'+FT.esc(x)+'</li>';}).join("")+'</ul>':'')+((!p.custom&&TSEC_ITEM[key+"|"+it.id])?'<div class="ex-actions"><button class="mini timerbtn" data-timer="'+it.id+'" data-sec="'+TSEC_ITEM[key+"|"+it.id]+'" data-lbl="'+FT.esc(TLBL[key+"|"+it.id]||FT.fmtTimer(TSEC_ITEM[key+"|"+it.id]))+'">⏱ Start '+FT.esc(TLBL[key+"|"+it.id]||FT.fmtTimer(TSEC_ITEM[key+"|"+it.id]))+' timer</button></div>':'')+'</div>'+
         '</div>';
       });
       c.innerHTML = h2;
@@ -214,7 +218,7 @@
     c.querySelectorAll("[data-timer]").forEach(function(b){
       b.onclick = function(){
         var id=b.getAttribute("data-timer"), total=parseInt(b.getAttribute("data-sec"),10);
-        if(exTimers[id]){ clearInterval(exTimers[id].h); delete exTimers[id]; b.textContent="⏱ Start "+FT.fmtTimer(total)+" timer"; b.classList.remove("running"); return; }
+        if(exTimers[id]){ clearInterval(exTimers[id].h); delete exTimers[id]; b.textContent="⏱ Start "+(b.getAttribute("data-lbl")||FT.fmtTimer(total))+" timer"; b.classList.remove("running"); return; }
         var end=Date.now()+total*1000;
         b.classList.add("running");
         function paint(){
@@ -256,4 +260,5 @@
 <script type="module" src="sync.js"></script>
 </body>
 </html>
+
 
