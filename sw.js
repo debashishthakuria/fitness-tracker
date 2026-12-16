@@ -1,5 +1,5 @@
 var PREFIX="byam-";
-var CACHE="byam-v4";
+var CACHE="byam-v5";
 var CORE=["./","index.html","day.html","food.html","habits.html","progress.html","rides.html","routine.html","user.html","app.js","sync.js","rides.js","style.css","rides.css","manifest.webmanifest","icon-192.png","icon-512.png"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){});}));}).then(function(){return self.skipWaiting();}));
