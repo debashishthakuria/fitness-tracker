@@ -32,6 +32,10 @@
     <div class="stat"><div class="n" id="stWeight">-</div><div class="l">latest weight</div></div>
   </div>
 
+  <div class="sec-title">Latest exercise records</div>
+  <div class="card" id="recCard"></div>
+  <a class="btn ghost" href="archive.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open every record</a>
+
   <div class="sec-title">This week</div>
   <div class="card" id="weekCard"></div>
 
@@ -59,7 +63,7 @@
   <div class="foot"><a href="index.html">&larr; Back to home</a></div>
 </div>
 
-<script src="app.js?v=c2"></script>
+<script src="app.js?v=c3"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -147,6 +151,17 @@
     Object.keys(S.football).forEach(function(k){ if(k.indexOf(wk+"|")===0) delete S.football[k]; });
     FT.save(S); render();
   };
+
+  // latest exercise records: each row opens that date on the record page
+  (function(){
+    var box = document.getElementById("recCard"); if(!box) return;
+    var recs = (S.log || []).slice(0, 8);
+    box.innerHTML = recs.length
+      ? recs.map(function(r){
+          return '<a class="recrow" href="archive.html?d='+r.d+'"><span class="recn">'+FT.esc(r.n)+'</span><span class="recd">'+FT.niceDate(r.d)+'</span></a>';
+        }).join("")
+      : '<div class="empty">No records yet. Tick an exercise on any day and it appears here with its date.</div>';
+  })();
 
   render();
   try{ performance.mark("byam-usable"); }catch(e){}

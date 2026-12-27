@@ -23,8 +23,6 @@
 <div class="wrap">
   <div class="hero"><h1>Your <em>page</em></h1><p id="uSub"></p></div>
   <div id="uProfile"></div>
-  <div class="sec-title">Plan</div>
-  <div id="uPlan"></div>
   <div class="sec-title">Your routine</div>
   <div id="uRoutine"></div>
   <div id="uRecovery"></div>
@@ -36,7 +34,7 @@
   <button class="btn ghost" id="uProf">Edit profile</button>
   <p class="rt-note" id="uSyncNote"></p>
 </div>
-<script src="app.js?v=c2"></script>
+<script src="app.js?v=c3"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -67,19 +65,6 @@
   }
   document.getElementById("uRoutine").innerHTML=h;
 
-  (function(){
-    var box = document.getElementById("uPlan"); if(!box) return;
-    var on = FT.challengeOn(S);
-    box.innerHTML = '<div class="card"><div class="rt-dayname">'+FT.esc(FT.planName(S))+'</div>'+
-      '<div class="rt-sum"><b>'+(on?"5 sessions · 2 runs · 8 daily habits":"Upper push, upper pull, legs, full body, two cardio days")+'</b></div>'+
-      '<p class="rt-note">'+(on?"Your Athletic Density plan is still saved and untouched. Switch back any time.":"The 2027 January Challenge is built and ready: five sessions, two runs, ten rules as habits.")+'</p>'+
-      '<button class="btn ghost" id="uPlanBtn" style="margin-top:10px">'+(on?"Switch back to Athletic Density":"Switch to the 2027 plan")+'</button></div>';
-    document.getElementById("uPlanBtn").onclick = function(){
-      var S2 = FT.load();
-      S2.plan = on ? "density" : "2027";
-      FT.save(S2); location.reload();
-    };
-  })();
   if(S.routine && S.hadBuiltin){
     var r=document.getElementById("uRestore"); r.style.display="block";
     r.onclick=function(){ if(!confirm("Go back to the built-in plan? Your custom routine will be removed.")) return;

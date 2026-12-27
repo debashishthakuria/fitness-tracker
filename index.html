@@ -35,6 +35,10 @@
 
   <div id="challengeCard"></div>
 
+  <div class="sec-title">Latest exercise records</div>
+  <div class="card" id="recCard"></div>
+  <a class="btn ghost" href="archive.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">All exercise records</a>
+
   <a class="linkcard" id="foodCard" href="food.html">
     <div>
       <div class="lc-title">Food Habits</div>
@@ -74,17 +78,13 @@
     <div class="stat2"><div class="l">Sleep</div><div class="v">By 12 AM</div></div>
   </div>
 
-  <div class="sec-title">Latest exercise records</div>
-  <div class="card" id="recCard"></div>
-  <a class="btn ghost" href="archive.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">All exercise records</a>
-
   <div id="builtinOnly2"><div class="sec-title">Important notes</div>
   <div id="notes"></div></div>
 
   <div class="foot">Byam. Signed-in data syncs to your account. Guest records are not saved.</div>
 </div>
 
-<script src="app.js?v=c2"></script>
+<script src="app.js?v=c3"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -195,26 +195,17 @@
     var habits = FT.habitsFor(S);
     var hDone = 0, td = FT.todayStr();
     habits.forEach(function(h){ if(S.habits[td+"|"+h.id]) hDone++; });
-    if(FT.challengeOn(S)){
-      box.innerHTML = '<div class="card chg">'+
-        '<div class="chg-top"><span class="chg-tag">'+FT.esc(FT.CHALLENGE_TITLE)+'</span><span class="chg-sub">ten rules · five sessions · two runs a week</span></div>'+
-        '<div class="chg-row">'+
-          '<div class="chg-cell"><b>'+hDone+'/'+habits.length+'</b><span>habits today</span></div>'+
-          '<div class="chg-cell"><b>'+c.gym+'/5</b><span>gym this week</span></div>'+
-          '<div class="chg-cell"><b>'+c.run+'/2</b><span>runs this week</span></div>'+
-        '</div>'+
-        '<a class="btn ghost" href="habits.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open today\'s habits</a>'+
-      '</div>';
-    } else {
-      box.innerHTML = '<div class="card chg">'+
-        '<div class="chg-top"><span class="chg-tag">'+FT.esc(FT.CHALLENGE_TITLE)+'</span><span class="chg-sub">Built · starts 1 January</span></div>'+
-        '<p class="chg-note">The ten rules as daily habits, five sessions and two runs a week. Your Athletic Density week stays exactly as it is until you switch.</p>'+
-        '<button class="btn" id="chgUse">Switch to the 2027 plan</button>'+
-      '</div>';
-      document.getElementById("chgUse").onclick = function(){
-        var S2 = FT.load(); S2.plan = "2027"; FT.save(S2); location.reload();
-      };
-    }
+    var rec = FT.recoveryOn(S);
+    box.innerHTML = '<div class="card chg">'+
+      '<div class="chg-top"><span class="chg-tag">'+FT.esc(FT.CHALLENGE_TITLE)+'</span><span class="chg-sub">ten rules · five sessions · two runs a week</span></div>'+
+      '<div class="chg-row">'+
+        '<div class="chg-cell"><b>'+hDone+'/'+habits.length+'</b><span>habits today</span></div>'+
+        '<div class="chg-cell"><b>'+c.gym+'/5</b><span>gym this week</span></div>'+
+        '<div class="chg-cell"><b>'+c.run+'/2</b><span>runs this week</span></div>'+
+      '</div>'+
+      (rec?'<p class="chg-note">Recovery mode is on, so each day opens its easy version. Same week, same sessions. The switch is on your page.</p>':'')+
+      '<a class="btn ghost" href="habits.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open today\'s habits</a>'+
+    '</div>';
   }
   renderChallenge();
 
@@ -224,7 +215,7 @@
     var recs = (S.log||[]).slice(0,5);
     if(!recs.length){ box.innerHTML = '<div class="empty">No records yet. Tick an exercise on any day and it appears here with its date.</div>'; return; }
     box.innerHTML = recs.map(function(r){
-      return '<a class="recrow" href="day.html?day='+r.k+'"><span class="recn">'+FT.esc(r.n)+'</span><span class="recd">'+FT.niceDate(r.d)+'</span></a>';
+      return '<a class="recrow" href="archive.html?d='+r.d+'"><span class="recn">'+FT.esc(r.n)+'</span><span class="recd">'+FT.niceDate(r.d)+'</span></a>';
     }).join("");
   }
   renderRecords();

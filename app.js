@@ -362,10 +362,8 @@ function fmtTimer(sec){
   return m>0 ? (m+" min"+(r?" "+r+" sec":"")) : (r+" sec");
 }
 function planFor(S){
-  if(recoveryOn(S)) return RECOVERY;
-  if(challengeOn(S)) return CHALLENGE;
   var r = S && S.routine;
-  if(!r || !r.days) return BUILTIN;
+  if(!r || !r.days) return recoveryOn(S) ? recoveryPlan() : CHALLENGE;
   var out = {};
   DAYS.forEach(function(k){
     var d = r.days[k] || {title:"",items:[]};
@@ -809,17 +807,36 @@ var CHALLENGE = {
 };
 
 /* Which plan is in force. Recovery mode always wins. */
+/* The 2027 week is the built-in routine itself, not a separate plan to switch to.
+   A routine he builds himself still wins, because that is his own work. */
 function challengeOn(S){
-  if(!S) return false;
-  if(S.plan === "2027") return true;
-  if(S.plan === "density") return false;
-  return todayStr() >= CHALLENGE_START;
+  return !(S && S.routine && S.routine.days);
 }
 function planName(S){
-  if(recoveryOn(S)) return "Recovery week";
-  if(challengeOn(S)) return CHALLENGE_TITLE;
-  if(S && S.routine) return "Your own routine";
-  return "Athletic Density";
+  if(S && S.routine && S.routine.days) return "Your own routine";
+  if(recoveryOn(S)) return CHALLENGE_TITLE+" · recovery version";
+  return CHALLENGE_TITLE;
+}
+/* Recovery mode does not swap the plan out any more: it puts the easy version of
+   each day inside the same week, so the routine he sees is still the 2027 one. */
+function recoveryPlan(){
+  var out = {};
+  DAYS.forEach(function(k){
+    var c = CHALLENGE[k], r = RECOVERY[k] || {};
+    out[k] = {
+      name: c.name,
+      title: c.title,
+      sub: "Recovery version · easy effort, nothing that uses the hand",
+      type: c.type === "rest" ? "rest" : "workout",
+      kind: c.kind,
+      main: c.main,
+      recovery: true,
+      items: r.items || c.items,
+      equip: r.equip,
+      body: r.body
+    };
+  });
+  return out;
 }
 function habitsFor(S){ return challengeOn(S) ? CHALLENGE_HABITS : HABITS; }
 function dayList(S,d){
@@ -937,7 +954,7 @@ window.FT = {
   RECOVERY:RECOVERY, RECOVERY_NOTES:RECOVERY_NOTES, recoveryOn:recoveryOn,
   CHALLENGE:CHALLENGE, CHALLENGE_HABITS:CHALLENGE_HABITS, CHALLENGE_WEEKLY:CHALLENGE_WEEKLY,
   CHALLENGE_RULES:CHALLENGE_RULES, CHALLENGE_NOTES:CHALLENGE_NOTES, CHALLENGE_START:CHALLENGE_START, CHALLENGE_TITLE:CHALLENGE_TITLE,
-  challengeOn:challengeOn, planName:planName, habitsFor:habitsFor, dayList:dayList, sessionCounts:sessionCounts,
+  challengeOn:challengeOn, planName:planName, habitsFor:habitsFor, dayList:dayList, sessionCounts:sessionCounts, recoveryPlan:recoveryPlan,
   logSet:logSet, seedLog:seedLog, dateOfDayInWeek:dateOfDayInWeek, weekMonday:weekMonday,
   nav:nav, esc:esc
 };

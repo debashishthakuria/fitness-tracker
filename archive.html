@@ -40,7 +40,7 @@
   <div style="margin-top:16px"><a href="index.html" class="btn ghost small" style="display:block;text-align:center;text-decoration:none">&larr; Back to home</a></div>
 </div>
 
-<script src="app.js?v=c2"></script>
+<script src="app.js?v=c3"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -64,6 +64,8 @@
 
   var LIMIT = 45;      /* days of history shown at once */
   var q = "";
+  /* archive.html?d=YYYY-MM-DD opens straight on that day's records */
+  var only = (new URLSearchParams(location.search)).get("d") || "";
 
   function matches(r){
     if(!q) return true;
@@ -79,6 +81,7 @@
     });
     order.sort(function(a,b){ return a < b ? 1 : -1; });
 
+    if(only) order = order.filter(function(d){ return d === only; });
     var shown = order.slice(0, LIMIT);
     var html = "";
     if(!shown.length){
@@ -96,9 +99,11 @@
       '</div>';
     });
     document.getElementById("arc").innerHTML = html;
-    document.getElementById("more").innerHTML = order.length > shown.length
-      ? '<button class="btn ghost" id="moreBtn">Show older records ('+(order.length-shown.length)+' more days)</button>'
-      : "";
+    document.getElementById("more").innerHTML = only
+      ? '<a class="btn ghost" href="archive.html" style="display:block;text-align:center;text-decoration:none">Show every record</a>'
+      : (order.length > shown.length
+          ? '<button class="btn ghost" id="moreBtn">Show older records ('+(order.length-shown.length)+' more days)</button>'
+          : "");
 
     var mb = document.getElementById("moreBtn");
     if(mb) mb.onclick = function(){ LIMIT += 60; render(); };
