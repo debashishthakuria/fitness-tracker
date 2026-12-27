@@ -68,6 +68,8 @@
   <div class="sec-title">This week</div>
   <div class="weekrows" id="weekRows"></div>
 
+  <div id="fbCard"></div>
+
   <div id="builtinOnly1"><div class="sec-title">Daily targets</div></div>
   <div class="statgrid2" id="targets">
     <div class="stat2"><div class="l">Height</div><div class="v" id="hgtv">-</div></div>
@@ -84,7 +86,7 @@
   <div class="foot">Byam. Signed-in data syncs to your account. Guest records are not saved.</div>
 </div>
 
-<script src="app.js?v=c3"></script>
+<script src="app.js?v=c4"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -237,6 +239,29 @@
   renderStrip();
   renderToday();
   renderRows();
+
+  // football: reachable from home, and every match kept as a dated record
+  function signedIn(){ try{ return !!localStorage.getItem("byamEmail"); }catch(e){ return false; } }
+  function renderFootball(){
+    var box = document.getElementById("fbCard"); if(!box) return;
+    if(!signedIn()){ box.innerHTML = ""; return; }
+    var k = FT.todayDayKey();
+    var on = !!S.football[wk+"|"+k];
+    var played = FT.footballLog(S).length;
+    box.innerHTML = '<div class="card chg" style="margin-top:12px">'+
+      '<div class="chg-top"><span class="chg-tag">Football</span><span class="chg-sub">'+(played?played+(played===1?" match logged":" matches logged"):"no matches logged yet")+'</span></div>'+
+      '<p class="chg-note">A match replaces today\'s session. It counts as the day, not as one of the five sessions or the two runs.</p>'+
+      '<button class="btn ghost" id="fbBtn">'+(on?'✓ Match counted today - tap to undo':'Football match today? Let the game count')+'</button>'+
+      (played?'<a class="btn ghost" href="archive.html?q=football" style="display:block;text-align:center;text-decoration:none;margin-top:8px">See every match</a>':'')+
+    '</div>';
+    document.getElementById("fbBtn").onclick = function(){
+      var on2 = !S.football[wk+"|"+k];
+      if(on2) S.football[wk+"|"+k]=true; else delete S.football[wk+"|"+k];
+      FT.logFootball(S, k, on2);
+      FT.save(S); renderFootball(); renderStrip(); renderToday(); renderRows(); renderChallenge();
+    };
+  }
+  renderFootball();
 
   var sw=document.getElementById("startWv"); sw.textContent=S.startKg?S.startKg+" kg":"Not set";
   document.getElementById("hgtv").textContent=(S.profile&&S.profile.heightCm)?S.profile.heightCm+" cm":"-";

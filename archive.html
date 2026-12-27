@@ -40,7 +40,7 @@
   <div style="margin-top:16px"><a href="index.html" class="btn ghost small" style="display:block;text-align:center;text-decoration:none">&larr; Back to home</a></div>
 </div>
 
-<script src="app.js?v=c3"></script>
+<script src="app.js?v=c4"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -65,7 +65,8 @@
   var LIMIT = 45;      /* days of history shown at once */
   var q = "";
   /* archive.html?d=YYYY-MM-DD opens straight on that day's records */
-  var only = (new URLSearchParams(location.search)).get("d") || "";
+  var params = new URLSearchParams(location.search);
+  var only = params.get("d") || "";
 
   function matches(r){
     if(!q) return true;
@@ -115,6 +116,8 @@
     var days = {}; log.forEach(function(r){ days[r.d] = 1; });
     document.getElementById("stDays").textContent = Object.keys(days).length;
   }
+
+  if(params.get("q")){ q = params.get("q").toLowerCase(); document.getElementById("q").value = params.get("q"); }
 
   document.getElementById("q").oninput = function(){
     q = this.value.trim().toLowerCase();

@@ -902,6 +902,18 @@ function logSet(S, dayKey, exId, on, name, sess){
     if(S.log.length > 800) S.log = S.log.slice(0,800);
   }
 }
+/* A football match is a dated record too, so it can be looked up later. */
+function logFootball(S, dayKey, on){
+  if(!S.log) S.log = [];
+  var d = todayStr(), id = "fb|"+d;
+  for(var i=S.log.length-1; i>=0; i--){ if(S.log[i].id === id) S.log.splice(i,1); }
+  if(on) S.log.push({id:id, k:dayKey, e:"football", n:"Football match", s:"Match day", d:d, w:weekKey(), t:Date.now(), fb:true});
+  S.log.sort(function(a,b){ return (b.t||0) - (a.t||0); });
+  if(S.log.length > 800) S.log = S.log.slice(0,800);
+}
+function footballLog(S){
+  return (S && S.log ? S.log : []).filter(function(r){ return r.e === "football"; });
+}
 function seedLog(S){
   if(S.logSeeded) return false;
   S.logSeeded = true;
@@ -919,6 +931,14 @@ function seedLog(S){
     var ts = Date.parse(date+"T12:00:00");
     var hit = idx[p[2]];
     S.log.push({id:id, k:p[1], e:p[2], n:(hit && hit.n) || p[2], s:(hit && hit.s) || "", d:date, w:p[0], t:ts, seeded:true});
+  });
+  Object.keys(S.football || {}).forEach(function(key){
+    if(!S.football[key]) return;
+    var p = key.split("|"); if(p.length < 2) return;
+    var date = dateOfDayInWeek(p[0], p[1]); if(!date) return;
+    var id = "fb|"+date;
+    if(have[id]) return;
+    S.log.push({id:id, k:p[1], e:"football", n:"Football match", s:"Match day", d:date, w:p[0], t:Date.parse(date+"T12:00:00"), seeded:true});
   });
   S.log.sort(function(a,b){ return b.t - a.t; });
   return true;
@@ -955,7 +975,7 @@ window.FT = {
   CHALLENGE:CHALLENGE, CHALLENGE_HABITS:CHALLENGE_HABITS, CHALLENGE_WEEKLY:CHALLENGE_WEEKLY,
   CHALLENGE_RULES:CHALLENGE_RULES, CHALLENGE_NOTES:CHALLENGE_NOTES, CHALLENGE_START:CHALLENGE_START, CHALLENGE_TITLE:CHALLENGE_TITLE,
   challengeOn:challengeOn, planName:planName, habitsFor:habitsFor, dayList:dayList, sessionCounts:sessionCounts, recoveryPlan:recoveryPlan,
-  logSet:logSet, seedLog:seedLog, dateOfDayInWeek:dateOfDayInWeek, weekMonday:weekMonday,
+  logSet:logSet, seedLog:seedLog, logFootball:logFootball, footballLog:footballLog, dateOfDayInWeek:dateOfDayInWeek, weekMonday:weekMonday,
   nav:nav, esc:esc
 };
 })();

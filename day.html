@@ -42,7 +42,7 @@
   <div style="margin-top:16px"><a href="index.html" class="btn ghost small">&larr; Back to home</a></div>
 </div>
 
-<script src="app.js?v=c3"></script>
+<script src="app.js?v=c4"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -76,8 +76,9 @@
     document.getElementById("fb").innerHTML =
       '<button class="btn ghost" id="fbBtn">'+(on?'✓ Football match counted - tap to undo':'Football match today? Let the game count')+'</button>';
     document.getElementById("fbBtn").onclick = function(){
-      if(S.football[wk+"|"+key]) delete S.football[wk+"|"+key];
-      else S.football[wk+"|"+key]=true;
+      var on = !S.football[wk+"|"+key];
+      if(on) S.football[wk+"|"+key]=true; else delete S.football[wk+"|"+key];
+      FT.logFootball(S, key, on);
       FT.save(S); renderFb(); renderContent();
     };
     if(on) document.getElementById("content").innerHTML =
