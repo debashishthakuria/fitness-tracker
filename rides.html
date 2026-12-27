@@ -14,7 +14,8 @@
 <title>Rides - Byam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rides.css">
@@ -23,8 +24,15 @@
 <div id="nav"></div>
 <div class="wrap" id="view"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=w1"></script>
+<script src="app.js?v=c1"></script>
 <script src="rides.js"></script>
-<script type="module" src="sync.js"></script>
+<script>
+/* Firebase is heavy, so it loads after the page is drawn, not before it. */
+(function(){
+  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c1"; document.body.appendChild(s); }
+  if(document.readyState==="complete") setTimeout(start,0);
+  else window.addEventListener("load", function(){ setTimeout(start,0); });
+})();
+</script>
 </body>
 </html>

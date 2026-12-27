@@ -10,43 +10,56 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Byam">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-status-bar-style" content="black-translucent">
 <title>Habits - Byam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="nav"></div>
 <div class="wrap">
   <div class="hero">
-    <h1>Daily <em>habits</em></h1>
-    <p>Five boxes, every day. They reset at midnight - a full day keeps your streak alive.</p>
+    <h1 id="hTitle">Daily <em>habits</em></h1>
+    <p id="hSub">Every day, tick what you did. They reset at midnight.</p>
   </div>
 
   <div class="statgrid">
-    <div class="stat"><div class="n" id="stToday">0/5</div><div class="l">today</div></div>
+    <div class="stat"><div class="n" id="stToday">0/0</div><div class="l">today</div></div>
     <div class="stat"><div class="n" id="stStreak">0</div><div class="l">day streak</div></div>
     <div class="stat"><div class="n" id="stWeek">0</div><div class="l">full days this week</div></div>
   </div>
 
+  <div id="weeklyBox"></div>
+
   <div class="sec-title">Today's checklist</div>
   <div id="habits"></div>
 
-  <div class="foot">Sleep before midnight keeps hunger hormones and cravings down.</div>
+  <div id="winsBox"></div>
+
+  <div class="foot" id="hFoot">Sleep before midnight keeps hunger hormones and cravings down.</div>
 </div>
 
-<script src="app.js?v=w1"></script>
+<script src="app.js?v=c1"></script>
 <script>
 (function(){
   var S = FT.load();
   document.getElementById("nav").innerHTML = FT.nav("habits");
   var today = FT.todayStr();
+  var HABITS = FT.habitsFor(S);
+  var chOn = FT.challengeOn(S);
+
+  if(chOn){
+    document.getElementById("hTitle").innerHTML = 'January <em>habits</em>';
+    document.getElementById("hSub").textContent = "Eight boxes every day, and two counted across the week: five gym sessions and two runs.";
+    document.getElementById("hFoot").textContent = "The two weekly counters come from the days you tick on the plan, so they keep themselves.";
+  }
 
   function doneOn(dateStr){
-    var n=0;
-    FT.HABITS.forEach(function(h){ if(S.habits[dateStr+"|"+h.id]) n++; });
+    var n = 0;
+    HABITS.forEach(function(h){ if(S.habits[dateStr+"|"+h.id]) n++; });
     return n;
   }
   function shift(dateStr, delta){
@@ -56,9 +69,45 @@
     return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
   }
 
+  function renderWeekly(){
+    var box = document.getElementById("weeklyBox");
+    if(!chOn){ box.innerHTML = ""; return; }
+    var c = FT.sessionCounts(S, FT.weekKey());
+    var rows = [["Gym sessions", c.gym, 5], ["Runs", c.run, 2]].map(function(r){
+      var pct = Math.min(100, Math.round(r[1]/r[2]*100));
+      return '<div class="wkrow"><span class="wkname">'+r[0]+'</span>'+
+        '<span class="wkbar"><i style="width:'+pct+'%"></i></span>'+
+        '<span class="wknum">'+r[1]+'/'+r[2]+'</span></div>';
+    }).join("");
+    box.innerHTML = '<div class="sec-title">This week</div><div class="card">'+rows+
+      '<a class="btn ghost" href="index.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open the week</a></div>';
+  }
+
+  function renderWins(){
+    var box = document.getElementById("winsBox");
+    if(!chOn){ box.innerHTML = ""; return; }
+    var v = (S.wins && S.wins[today]) || "";
+    box.innerHTML = '<div class="sec-title">Two wins today</div>'+
+      '<div class="card"><textarea id="winsInput" class="winsbox" rows="3" placeholder="One win per line. Small counts: went for the run, said no to the samosa, slept by 11.">'+FT.esc(v)+'</textarea>'+
+      '<div class="winsave" id="winsave">Saved on this device and to your account.</div></div>';
+    var ta = document.getElementById("winsInput");
+    var t = null;
+    ta.oninput = function(){
+      clearTimeout(t);
+      t = setTimeout(function(){
+        var S2 = FT.load();
+        if(!S2.wins) S2.wins = {};
+        if(ta.value.trim()) S2.wins[today] = ta.value; else delete S2.wins[today];
+        FT.save(S2);
+        var s = document.getElementById("winsave");
+        if(s){ s.textContent = "Saved."; setTimeout(function(){ s.textContent = "Saved on this device and to your account."; }, 1200); }
+      }, 500);
+    };
+  }
+
   function render(){
     var html = "";
-    FT.HABITS.forEach(function(h){
+    HABITS.forEach(function(h){
       var k = today+"|"+h.id;
       var done = !!S.habits[k];
       html += '<div class="tickitem'+(done?' done':'')+'">'+
@@ -74,21 +123,30 @@
       };
     });
 
-    document.getElementById("stToday").textContent = doneOn(today)+"/5";
-    // streak: consecutive full days ending today (or yesterday if today not full yet)
+    var total = HABITS.length;
+    document.getElementById("stToday").textContent = doneOn(today)+"/"+total;
     var streak = 0, d = today;
-    if(doneOn(d) < 5) d = shift(d,-1);
-    while(doneOn(d) === 5){ streak++; d = shift(d,-1); }
+    if(doneOn(d) < total) d = shift(d,-1);
+    while(doneOn(d) === total && total > 0){ streak++; d = shift(d,-1); }
     document.getElementById("stStreak").textContent = streak;
-    // full days this week (Mon-Sun of current week is fine; use last 7 days ending today)
     var full = 0;
-    for(var i=0;i<7;i++){ if(doneOn(shift(today,-i))===5) full++; }
+    for(var i=0;i<7;i++){ if(doneOn(shift(today,-i)) === total) full++; }
     document.getElementById("stWeek").textContent = full;
   }
+
+  renderWeekly();
+  renderWins();
   render();
+  try{ performance.mark("byam-usable"); }catch(e){}
 })();
 </script>
-<script type="module" src="sync.js"></script>
+<script>
+/* Firebase is heavy, so it loads after the page is drawn, not before it. */
+(function(){
+  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c1"; document.body.appendChild(s); }
+  if(document.readyState==="complete") setTimeout(start,0);
+  else window.addEventListener("load", function(){ setTimeout(start,0); });
+})();
+</script>
 </body>
 </html>
-

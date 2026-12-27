@@ -78,7 +78,9 @@ function setMetaQuiet(m){ origSet.call(localStorage, META_KEY, JSON.stringify(m)
 
 function mergeStates(c, l){
   var o = Object.assign({}, c);
-  ["ticks", "habits", "meals", "football"].forEach(function(k){ o[k] = Object.assign({}, l[k] || {}, c[k] || {}); });
+  ["ticks", "habits", "meals", "football", "wins"].forEach(function(k){ o[k] = Object.assign({}, l[k] || {}, c[k] || {}); });
+  var lg = {}; (c.log || []).forEach(function(r){ lg[r.id] = r; }); (l.log || []).forEach(function(r){ lg[r.id] = r; });
+  o.log = Object.keys(lg).map(function(k){ return lg[k]; }).sort(function(a, b){ return (b.t || 0) - (a.t || 0); }).slice(0, 800);
   if(!o.routine && l.routine) o.routine = l.routine;
   var seen = {}; (c.weights || []).forEach(function(w){ seen[w.date] = 1; });
   o.weights = (c.weights || []).concat((l.weights || []).filter(function(w){ return !seen[w.date]; })).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
@@ -95,8 +97,10 @@ function applyLocal(state, rides){
   } finally { applying = false; }
 }
 
+var lastRecon = 0;
 async function reconcile(){
   if(!user) return;
+  lastRecon = Date.now();
   setStatus("Syncing…");
   var cloud = await readCloud(), m = meta();
   var lState = jget(STATE_KEY, null), lRides = jget(RIDES_KEY, []);
@@ -278,4 +282,7 @@ onAuthStateChanged(auth, function(u){
   }
   var s = document.getElementById("ftSyncBody"); if(s) renderSheet();
 });
-document.addEventListener("visibilitychange", function(){ if(!document.hidden && user && !busy) reconcile().catch(fail); });
+/* Coming back to the app used to re-sync every single time. Once every 90 seconds is enough. */
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && user && !busy && Date.now() - lastRecon > 90000) reconcile().catch(fail);
+});

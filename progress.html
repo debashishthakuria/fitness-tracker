@@ -14,7 +14,8 @@
 <title>Progress - Byam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -36,6 +37,7 @@
 
   <div class="sec-title">Session history</div>
   <div class="card" id="sessCard"></div>
+  <a class="btn ghost" href="archive.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">All exercise records</a>
 
   <div class="sec-title">Body weight log</div>
   <div class="card">
@@ -57,7 +59,7 @@
   <div class="foot"><a href="index.html">&larr; Back to home</a></div>
 </div>
 
-<script src="app.js?v=w1"></script>
+<script src="app.js?v=c1"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -84,7 +86,7 @@
     var tk = FT.todayDayKey();
     FT.DAYS.forEach(function(k){
       var d = FT.PLAN[k], total=0, done=0;
-      if(d.type==="workout"){ (S.equipment?d.equip:d.body).forEach(function(e){ total++; if(S.ticks[wk+"|"+k+"|"+e.id]) done++; }); }
+      if(d.type==="workout"){ FT.dayList(S,d).forEach(function(e){ total++; if(S.ticks[wk+"|"+k+"|"+e.id]) done++; }); }
       else { d.items.forEach(function(it){ total++; if(S.ticks[wk+"|"+k+"|"+it.id]) done++; }); }
       var fb = S.football[wk+"|"+k];
       var pct = fb ? 100 : (total? Math.round(done/total*100):0);
@@ -147,9 +149,17 @@
   };
 
   render();
+  try{ performance.mark("byam-usable"); }catch(e){}
 })();
 </script>
-<script type="module" src="sync.js"></script>
+<script>
+/* Firebase is heavy, so it loads after the page is drawn, not before it. */
+(function(){
+  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c1"; document.body.appendChild(s); }
+  if(document.readyState==="complete") setTimeout(start,0);
+  else window.addEventListener("load", function(){ setTimeout(start,0); });
+})();
+</script>
 </body>
 </html>
 

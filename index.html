@@ -14,7 +14,8 @@
 <title>Byam - Home</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -31,6 +32,8 @@
   <div class="weekstrip" id="weekStrip"></div>
 
   <div class="todaycard" id="todayCard"></div>
+
+  <div id="challengeCard"></div>
 
   <a class="linkcard" id="foodCard" href="food.html">
     <div>
@@ -53,6 +56,11 @@
     <button id="eqFull">Dumbbells + pull-up bar</button>
   </div>
 
+  <div class="toggle" id="placeToggle" style="display:none">
+    <button id="plHome">Home gear</button>
+    <button id="plGym">Gym</button>
+  </div>
+
   <div class="sec-title">This week</div>
   <div class="weekrows" id="weekRows"></div>
 
@@ -66,17 +74,21 @@
     <div class="stat2"><div class="l">Sleep</div><div class="v">By 12 AM</div></div>
   </div>
 
+  <div class="sec-title">Latest exercise records</div>
+  <div class="card" id="recCard"></div>
+  <a class="btn ghost" href="archive.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">All exercise records</a>
+
   <div id="builtinOnly2"><div class="sec-title">Important notes</div>
   <div id="notes"></div></div>
 
   <div class="foot">Byam. Signed-in data syncs to your account. Guest records are not saved.</div>
 </div>
 
-<script src="app.js?v=r1"></script>
+<script src="app.js?v=c1"></script>
 <script>
 (function(){
   var S = FT.load();
-  var custom = !!S.routine;
+  var custom = !!S.routine && !FT.challengeOn(S);
   document.getElementById("nav").innerHTML = FT.nav("home");
   if(custom){
     ["foodCard","eqToggle","builtinOnly1","targets","builtinOnly2"].forEach(function(id){ document.getElementById(id).style.display="none"; });
@@ -87,7 +99,7 @@
 
   function dayCounts(k){
     var d = FT.PLAN[k], total=0, done=0;
-    if(d.type==="workout"){ (S.equipment?d.equip:d.body).forEach(function(e){ total++; if(S.ticks[wk+"|"+k+"|"+e.id]) done++; }); }
+    if(d.type==="workout"){ FT.dayList(S,d).forEach(function(e){ total++; if(S.ticks[wk+"|"+k+"|"+e.id]) done++; }); }
     else { d.items.forEach(function(it){ total++; if(S.ticks[wk+"|"+k+"|"+it.id]) done++; }); }
     if(S.football[wk+"|"+k]) done = total;
     return {done:done, total:total, fb:!!S.football[wk+"|"+k]};
@@ -160,6 +172,63 @@
   document.getElementById("eqFull").onclick = function(){ S.equipment=true; FT.save(S); paintEq(); renderStrip(); renderToday(); renderRows(); };
   paintEq();
 
+  // home gear / gym toggle (only when the plan has a gym version of the sessions)
+  var hasGym = false;
+  FT.DAYS.forEach(function(k){ if(FT.PLAN[k] && FT.PLAN[k].gym) hasGym = true; });
+  var pt = document.getElementById("placeToggle");
+  function paintPlace(){
+    document.getElementById("plHome").className = S.place==="gym" ? "" : "on";
+    document.getElementById("plGym").className = S.place==="gym" ? "on" : "";
+    document.getElementById("eqToggle").style.display = (hasGym && S.place==="gym") ? "none" : "flex";
+  }
+  if(hasGym){
+    pt.style.display = "flex";
+    document.getElementById("plHome").onclick = function(){ S.place="home"; FT.save(S); paintPlace(); renderStrip(); renderToday(); renderRows(); renderChallenge(); };
+    document.getElementById("plGym").onclick = function(){ S.place="gym"; FT.save(S); paintPlace(); renderStrip(); renderToday(); renderRows(); renderChallenge(); };
+    paintPlace();
+  }
+
+  // 2027 January Challenge card: habits today + the two weekly counters
+  function renderChallenge(){
+    var box = document.getElementById("challengeCard"); if(!box) return;
+    var c = FT.sessionCounts(S, wk);
+    var habits = FT.habitsFor(S);
+    var hDone = 0, td = FT.todayStr();
+    habits.forEach(function(h){ if(S.habits[td+"|"+h.id]) hDone++; });
+    if(FT.challengeOn(S)){
+      box.innerHTML = '<div class="card chg">'+
+        '<div class="chg-top"><span class="chg-tag">'+FT.esc(FT.CHALLENGE_TITLE)+'</span><span class="chg-sub">10 rules · 5 sessions · 2 runs</span></div>'+
+        '<div class="chg-row">'+
+          '<div class="chg-cell"><b>'+hDone+'/'+habits.length+'</b><span>habits today</span></div>'+
+          '<div class="chg-cell"><b>'+c.gym+'/5</b><span>gym this week</span></div>'+
+          '<div class="chg-cell"><b>'+c.run+'/2</b><span>runs this week</span></div>'+
+        '</div>'+
+        '<a class="btn ghost" href="habits.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open today\'s habits</a>'+
+      '</div>';
+    } else {
+      box.innerHTML = '<div class="card chg">'+
+        '<div class="chg-top"><span class="chg-tag">'+FT.esc(FT.CHALLENGE_TITLE)+'</span><span class="chg-sub">Built · starts 1 January</span></div>'+
+        '<p class="chg-note">The ten rules as daily habits, five sessions and two runs a week. Your Athletic Density week stays exactly as it is until you switch.</p>'+
+        '<button class="btn" id="chgUse">Switch to the 2027 plan</button>'+
+      '</div>';
+      document.getElementById("chgUse").onclick = function(){
+        var S2 = FT.load(); S2.plan = "2027"; FT.save(S2); location.reload();
+      };
+    }
+  }
+  renderChallenge();
+
+  // latest exercise records (short list; the archive holds the rest)
+  function renderRecords(){
+    var box = document.getElementById("recCard"); if(!box) return;
+    var recs = (S.log||[]).slice(0,5);
+    if(!recs.length){ box.innerHTML = '<div class="empty">No records yet. Tick an exercise on any day and it appears here with its date.</div>'; return; }
+    box.innerHTML = recs.map(function(r){
+      return '<a class="recrow" href="day.html?day='+r.k+'"><span class="recn">'+FT.esc(r.n)+'</span><span class="recd">'+FT.niceDate(r.d)+'</span></a>';
+    }).join("");
+  }
+  renderRecords();
+
   // week rows
   function renderRows(){
     var html = "";
@@ -186,11 +255,19 @@
   };
 
   // notes
-  document.getElementById("notes").innerHTML = FT.NOTES.map(function(n){
+  document.getElementById("notes").innerHTML = (FT.challengeOn(S)?FT.CHALLENGE_NOTES:FT.NOTES).map(function(n){
     return '<div class="notebox"><b>'+FT.esc(n.t)+':</b> '+FT.esc(n.d)+'</div>';
   }).join("");
+  try{ performance.mark("byam-usable"); }catch(e){}
 })();
 </script>
-<script type="module" src="sync.js"></script>
+<script>
+/* Firebase is heavy, so it loads after the page is drawn, not before it. */
+(function(){
+  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c1"; document.body.appendChild(s); }
+  if(document.readyState==="complete") setTimeout(start,0);
+  else window.addEventListener("load", function(){ setTimeout(start,0); });
+})();
+</script>
 </body>
 </html>

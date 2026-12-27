@@ -14,7 +14,8 @@
 <title>Food Habits - Byam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -55,7 +56,7 @@
   <div class="foot">Athletic Density Workout &amp; Week 1 Nutrition Plan.</div>
 </div>
 
-<script src="app.js?v=w1"></script>
+<script src="app.js?v=c1"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -104,7 +105,14 @@
   document.getElementById("skip").innerHTML = FT.SKIP.map(function(s){return '<li>'+FT.esc(s)+'</li>';}).join("");
 })();
 </script>
-<script type="module" src="sync.js"></script>
+<script>
+/* Firebase is heavy, so it loads after the page is drawn, not before it. */
+(function(){
+  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c1"; document.body.appendChild(s); }
+  if(document.readyState==="complete") setTimeout(start,0);
+  else window.addEventListener("load", function(){ setTimeout(start,0); });
+})();
+</script>
 </body>
 </html>
 

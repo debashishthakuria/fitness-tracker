@@ -14,7 +14,8 @@
 <title>You - Byam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,6 +23,8 @@
 <div class="wrap">
   <div class="hero"><h1>Your <em>page</em></h1><p id="uSub"></p></div>
   <div id="uProfile"></div>
+  <div class="sec-title">Plan</div>
+  <div id="uPlan"></div>
   <div class="sec-title">Your routine</div>
   <div id="uRoutine"></div>
   <div id="uRecovery"></div>
@@ -33,7 +36,7 @@
   <button class="btn ghost" id="uProf">Edit profile</button>
   <p class="rt-note" id="uSyncNote"></p>
 </div>
-<script src="app.js?v=r1"></script>
+<script src="app.js?v=c1"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -52,9 +55,9 @@
     h='<div class="notebox">No routine yet. Build your 7-day routine to see it here.</div>';
     document.getElementById("uEdit").textContent="Build routine";
   } else {
-    if(!S.routine) h+='<div class="notebox">You are on the built-in plan. Rebuild it as your own routine whenever you like.</div>';
+    if(!S.routine) h+='<div class="notebox">You are on '+FT.esc(FT.planName(S))+'. Rebuild it as your own routine whenever you like.</div>';
     FT.ORDER.forEach(function(k){
-      var d=plan[k], n=d.type==="workout"?(S.equipment?d.equip:d.body).length:(d.items||[]).length;
+      var d=plan[k], n=d.type==="workout"?FT.dayList(S,d).length:(d.items||[]).length;
       h+='<div class="card"><div class="rt-dayname">'+FT.FULL_NAME[k]+'</div><div class="rt-sum"><b>'+FT.esc(d.title)+'</b>'+
         '<span>'+(n?n+(n==1?" exercise":" exercises"):"rest")+'</span></div>'+
         (S.routine&&d.type==="workout"?'<div class="rt-list">'+d.equip.map(function(e){return FT.esc(e.name)+(e.dose?' <i>'+FT.esc(e.dose)+'</i>':'');}).join("<br>")+'</div>':'')+
@@ -63,6 +66,20 @@
     document.getElementById("uEdit").textContent="Edit routine";
   }
   document.getElementById("uRoutine").innerHTML=h;
+
+  (function(){
+    var box = document.getElementById("uPlan"); if(!box) return;
+    var on = FT.challengeOn(S);
+    box.innerHTML = '<div class="card"><div class="rt-dayname">'+FT.esc(FT.planName(S))+'</div>'+
+      '<div class="rt-sum"><b>'+(on?"5 sessions · 2 runs · 8 daily habits":"Upper push, upper pull, legs, full body, two cardio days")+'</b></div>'+
+      '<p class="rt-note">'+(on?"Your Athletic Density plan is still saved and untouched. Switch back any time.":"The 2027 January Challenge is built and ready: five sessions, two runs, ten rules as habits.")+'</p>'+
+      '<button class="btn ghost" id="uPlanBtn" style="margin-top:10px">'+(on?"Switch back to Athletic Density":"Switch to the 2027 plan")+'</button></div>';
+    document.getElementById("uPlanBtn").onclick = function(){
+      var S2 = FT.load();
+      S2.plan = on ? "density" : "2027";
+      FT.save(S2); location.reload();
+    };
+  })();
   if(S.routine && S.hadBuiltin){
     var r=document.getElementById("uRestore"); r.style.display="block";
     r.onclick=function(){ if(!confirm("Go back to the built-in plan? Your custom routine will be removed.")) return;
@@ -86,8 +103,16 @@
   })();
   document.getElementById("uProf").onclick=function(){ var b=document.getElementById("ftSyncBtn"); if(b) b.click(); setTimeout(function(){ var x=document.getElementById("ftProf"); if(x) x.click(); },50); };
   document.getElementById("uSyncNote").textContent="Your routine saves to your account and syncs across your devices.";
+  try{ performance.mark("byam-usable"); }catch(e){}
 })();
 </script>
-<script type="module" src="sync.js"></script>
+<script>
+/* Firebase is heavy, so it loads after the page is drawn, not before it. */
+(function(){
+  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c1"; document.body.appendChild(s); }
+  if(document.readyState==="complete") setTimeout(start,0);
+  else window.addEventListener("load", function(){ setTimeout(start,0); });
+})();
+</script>
 </body>
 </html>

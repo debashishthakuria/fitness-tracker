@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1119">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Byam">
+<meta name="mobile-web-app-status-bar-style" content="black-translucent">
+<title>Exercise records - Byam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <div class="hero">
+    <h1>Exercise <em>records</em></h1>
+    <p id="arcSub">Every exercise you tick, with the date you did it.</p>
+  </div>
+
+  <div class="statgrid">
+    <div class="stat"><div class="n" id="stAll">0</div><div class="l">records kept</div></div>
+    <div class="stat"><div class="n" id="stWeek">0</div><div class="l">this week</div></div>
+    <div class="stat"><div class="n" id="stDays">0</div><div class="l">days trained</div></div>
+  </div>
+
+  <input class="searchbox" id="q" type="search" placeholder="Search an exercise, e.g. pull-ups" autocomplete="off">
+
+  <div id="arc"></div>
+  <div id="more"></div>
+
+  <div style="margin-top:16px"><a href="index.html" class="btn ghost small" style="display:block;text-align:center;text-decoration:none">&larr; Back to home</a></div>
+</div>
+
+<script src="app.js?v=c1"></script>
+<script>
+(function(){
+  var S = FT.load();
+  document.getElementById("nav").innerHTML = FT.nav("");
+  var log = (S.log || []).slice();
+  var DAYNAME = FT.DAY_SHORT;
+
+  function shift(dateStr, delta){
+    var p = dateStr.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    d.setDate(d.getDate()+delta);
+    return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  }
+  function prettyDate(ds){
+    var p = ds.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    var W = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    return W[d.getDay()]+", "+d.getDate()+" "+M[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?(" "+d.getFullYear()):"");
+  }
+
+  var LIMIT = 45;      /* days of history shown at once */
+  var q = "";
+
+  function matches(r){
+    if(!q) return true;
+    return (r.n||"").toLowerCase().indexOf(q) >= 0 || (r.s||"").toLowerCase().indexOf(q) >= 0;
+  }
+
+  function render(){
+    var recs = log.filter(matches);
+    var byDate = {}, order = [];
+    recs.forEach(function(r){
+      if(!byDate[r.d]){ byDate[r.d] = []; order.push(r.d); }
+      byDate[r.d].push(r);
+    });
+    order.sort(function(a,b){ return a < b ? 1 : -1; });
+
+    var shown = order.slice(0, LIMIT);
+    var html = "";
+    if(!shown.length){
+      html = '<div class="empty">'+(q ? "Nothing matches that search." : "No records yet. Tick an exercise on any day and it is kept here with its date.")+'</div>';
+    }
+    shown.forEach(function(d){
+      var rows = byDate[d].slice().sort(function(a,b){ return (b.t||0)-(a.t||0); });
+      var sess = rows[0].s || (FT.PLAN[rows[0].k] ? FT.PLAN[rows[0].k].title : "");
+      html += '<div class="arcday">'+
+        '<div class="arcdate"><span>'+prettyDate(d)+'</span><i>'+rows.length+(rows.length===1?" record":" records")+'</i></div>'+
+        (sess?'<div class="arcsess">'+FT.esc(sess)+'</div>':'')+
+        rows.map(function(r){
+          return '<div class="arcrow"><span class="arcn">'+FT.esc(r.n)+'</span><span class="arck">'+FT.esc(DAYNAME[r.k]||"")+'</span></div>';
+        }).join("")+
+      '</div>';
+    });
+    document.getElementById("arc").innerHTML = html;
+    document.getElementById("more").innerHTML = order.length > shown.length
+      ? '<button class="btn ghost" id="moreBtn">Show older records ('+(order.length-shown.length)+' more days)</button>'
+      : "";
+
+    var mb = document.getElementById("moreBtn");
+    if(mb) mb.onclick = function(){ LIMIT += 60; render(); };
+
+    document.getElementById("stAll").textContent = log.length;
+    var wk = FT.weekKey(), wcount = 0;
+    log.forEach(function(r){ if(r.w === wk) wcount++; });
+    document.getElementById("stWeek").textContent = wcount;
+    var days = {}; log.forEach(function(r){ days[r.d] = 1; });
+    document.getElementById("stDays").textContent = Object.keys(days).length;
+  }
+
+  document.getElementById("q").oninput = function(){
+    q = this.value.trim().toLowerCase();
+    LIMIT = 45;
+    render();
+  };
+
+  render();
+  try{ performance.mark("byam-usable"); }catch(e){}
+})();
+</script>
+<script>
+/* Firebase is heavy, so it loads after the page is drawn, not before it. */
+(function(){
+  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c1"; document.body.appendChild(s); }
+  if(document.readyState==="complete") setTimeout(start,0);
+  else window.addEventListener("load", function(){ setTimeout(start,0); });
+})();
+</script>
+</body>
+</html>

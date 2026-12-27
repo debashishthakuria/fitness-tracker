@@ -14,7 +14,8 @@
 <title>Day - Byam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 <style>.ex-steps,.ex-steps.open{display:block;border-top:1px solid rgba(255,255,255,.12);margin-top:12px;padding-top:6px}.ex-steps:before{content:"How to do it";display:block;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,#ff7a1a);margin:4px 0 2px}.mini[data-steps]{display:none}.ex-steps li{color:inherit;opacity:.85}</style>
 </head>
@@ -29,6 +30,10 @@
     <button id="eqBody">Bodyweight only</button>
     <button id="eqFull">Dumbbells + pull-up bar</button>
   </div>
+  <div class="toggle" id="placeToggle" style="display:none">
+    <button id="plHome">Home gear</button>
+    <button id="plGym">Gym</button>
+  </div>
   <div id="content"></div>
   <div class="card" id="notesCard">
     <h2>Important notes</h2>
@@ -37,11 +42,11 @@
   <div style="margin-top:16px"><a href="index.html" class="btn ghost small">&larr; Back to home</a></div>
 </div>
 
-<script src="app.js?v=r1"></script>
+<script src="app.js?v=c1"></script>
 <script>
 (function(){
   var S = FT.load();
-  var custom = !!S.routine;
+  var custom = !!S.routine && !FT.challengeOn(S);
   document.getElementById("nav").innerHTML = FT.nav("");
   var params = new URLSearchParams(location.search);
   var key = params.get("day") || FT.todayDayKey();
@@ -56,7 +61,7 @@
 
   // notes
   function signedIn(){ try{ return !!localStorage.getItem("byamEmail"); }catch(e){ return false; } }
-  var noteList = p.recovery ? FT.RECOVERY_NOTES : FT.NOTES.filter(function(n){ return signedIn() || !/football/i.test(n.t); });
+  var noteList = p.recovery ? FT.RECOVERY_NOTES : (FT.challengeOn(S) ? FT.CHALLENGE_NOTES : FT.NOTES.filter(function(n){ return signedIn() || !/football/i.test(n.t); }));
   document.getElementById("notes").innerHTML = noteList.map(function(n){
     return '<div class="notebox"><b>'+FT.esc(n.t)+':</b> '+FT.esc(n.d)+'</div>';
   }).join("");
@@ -124,7 +129,7 @@
   }
 
   // equipment toggle on workout days
-  if(p.type==="workout" && !custom && !p.recovery){
+  if(p.type==="workout" && !custom && !p.recovery && p.body && p.body.length){
     var t = document.getElementById("eqToggle");
     t.style.display="flex";
     function paintEq(){
@@ -134,6 +139,19 @@
     document.getElementById("eqBody").onclick = function(){ S.equipment=false; FT.save(S); paintEq(); renderContent(); };
     document.getElementById("eqFull").onclick = function(){ S.equipment=true; FT.save(S); paintEq(); renderContent(); };
     paintEq();
+  }
+  // home gear / gym
+  if(p.type==="workout" && p.gym && p.gym.length){
+    var pt = document.getElementById("placeToggle");
+    pt.style.display="flex";
+    (function paintPlace(){
+      document.getElementById("plHome").className = S.place==="gym" ? "" : "on";
+      document.getElementById("plGym").className = S.place==="gym" ? "on" : "";
+      var eq = document.getElementById("eqToggle");
+      if(eq && eq.style.display!=="none") eq.style.display = S.place==="gym" ? "none" : "flex";
+    })();
+    document.getElementById("plHome").onclick = function(){ S.place="home"; FT.save(S); renderContent(); document.getElementById("placeToggle").style.display="flex"; document.getElementById("plHome").className="on"; document.getElementById("plGym").className=""; var eq=document.getElementById("eqToggle"); if(p.body&&p.body.length) eq.style.display="flex"; };
+    document.getElementById("plGym").onclick = function(){ S.place="gym"; FT.save(S); renderContent(); document.getElementById("plGym").className="on"; document.getElementById("plHome").className=""; var eq=document.getElementById("eqToggle"); if(eq) eq.style.display="none"; };
   }
 
   var TUT = {
@@ -158,8 +176,8 @@
     for(var tid in exTimers){ clearInterval(exTimers[tid].h); } exTimers = {};
     var c = document.getElementById("content");
     if(p.type==="workout"){
-      var list = S.equipment ? p.equip : p.body;
-      var note = S.equipment ? p.circuitNote : (p.circuitNoteBody || p.circuitNote);
+      var list = FT.dayList(S, p);
+      var note = (S.equipment || S.place==="gym") ? p.circuitNote : (p.circuitNoteBody || p.circuitNote);
       var html = note ? '<div class="notebox">'+FT.esc(note)+'</div>' : '';
       var lastGroup = null;
       list.forEach(function(e){
@@ -202,15 +220,22 @@
     }
 
     (function(){
-      var arr = p.type==="workout" ? (S.equipment?p.equip:p.body) : p.items, t=arr.length, n=0;
+      var arr = p.type==="workout" ? FT.dayList(S, p) : p.items, t=arr.length, n=0;
       arr.forEach(function(e){ if(S.ticks[tickKey(e.id)]) n++; });
       document.getElementById("dayProg").innerHTML = '<div class="dp-row"><span>Done today</span><b>'+n+' / '+t+'</b></div><div class="dp-bar"><i style="width:'+(t?Math.round(n/t*100):0)+'%"></i></div>';
     })();
     // wire ticks
     c.querySelectorAll("[data-tick]").forEach(function(b){
       b.onclick = function(){
-        var k = tickKey(b.getAttribute("data-tick"));
-        if(S.ticks[k]) delete S.ticks[k]; else S.ticks[k]=true;
+        var id = b.getAttribute("data-tick");
+        var k = tickKey(id);
+        var on = !S.ticks[k];
+        if(on) S.ticks[k] = true; else delete S.ticks[k];
+        var nm = id;
+        (p.type==="workout" ? FT.dayList(S, p) : (p.items||[])).forEach(function(e){
+          if(e && e.id === id) nm = e.name || e.text || id;
+        });
+        FT.logSet(S, key, id, on, nm, p.title);
         FT.save(S); renderContent();
       };
     });
@@ -255,9 +280,17 @@
   (function(){ var was=signedIn(); window.addEventListener("byam-auth", function(){ if(signedIn()!==was) location.reload(); }); })();
   renderTimer();
   renderContent();
+  try{ performance.mark("byam-usable"); }catch(e){}
 })();
 </script>
-<script type="module" src="sync.js"></script>
+<script>
+/* Firebase is heavy, so it loads after the page is drawn, not before it. */
+(function(){
+  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c1"; document.body.appendChild(s); }
+  if(document.readyState==="complete") setTimeout(start,0);
+  else window.addEventListener("load", function(){ setTimeout(start,0); });
+})();
+</script>
 </body>
 </html>
 
