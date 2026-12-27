@@ -76,12 +76,12 @@
     if(!signedIn) return;
     var on=FT.recoveryOn(S);
     box.innerHTML='<div class="sec-title">Recovery mode</div><div class="card"><div class="rt-dayname">'+(on?"Recovery mode is on":"Normal plan")+'</div>'+
-      '<div class="rt-sum"><b>'+(on?"No cycling, no gripping, easy effort only":"Your Athletic Density plan")+'</b></div>'+
-      '<p class="rt-note">'+(on?"Your normal plan is saved and untouched. Turn recovery mode off when nothing hurts during easy movement.":"Recovery mode is off. Turn it on for a low-impact week while you heal or feel beaten up.")+'</p></div>';
+      '<div class="rt-sum"><b>'+(on?"Each day is showing its easy version":"Your 2027 week, as written")+'</b></div>'+
+      '<p class="rt-note">'+(on?"Same week, same sessions, easier movements: no cycling, no gripping. Turn recovery mode off when nothing hurts during easy movement and each day goes back to its full version.":"Recovery mode is off. Turn it on while you heal or feel beaten up, and each day swaps to its easy version until you turn it off.")+'</p></div>';
     var b=document.createElement("button"); b.className="btn ghost"; b.style.marginTop="10px";
-    b.textContent = on ? "Leave recovery mode, back to my normal plan" : "Turn on recovery mode";
+    b.textContent = on ? "Leave recovery mode, back to the full sessions" : "Turn on recovery mode";
     b.onclick=function(){
-      if(!confirm(on?"Leave recovery mode and go back to your normal plan?":"Turn on recovery mode for this week?")) return;
+      if(!confirm(on?"Leave recovery mode and go back to the full sessions?":"Turn on recovery mode? Each day will show its easy version until you turn it off.")) return;
       var S2=FT.load(); S2.recovery = on ? false : true; FT.save(S2); location.reload();
     };
     box.appendChild(b);
