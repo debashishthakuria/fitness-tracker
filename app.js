@@ -914,6 +914,26 @@ function logFootball(S, dayKey, on){
 function footballLog(S){
   return (S && S.log ? S.log : []).filter(function(r){ return r.e === "football"; });
 }
+/* Older football markers get their dated record once, separately from the
+   exercise seeding, so a device that seeded before matches were logged still
+   ends up with them. */
+function seedFootball(S){
+  if(S.fbSeeded) return false;
+  S.fbSeeded = true;
+  if(!S.log) S.log = [];
+  var have = {};
+  S.log.forEach(function(r){ have[r.id] = 1; });
+  Object.keys(S.football || {}).forEach(function(key){
+    if(!S.football[key]) return;
+    var p = key.split("|"); if(p.length < 2) return;
+    var date = dateOfDayInWeek(p[0], p[1]); if(!date) return;
+    var id = "fb|"+date;
+    if(have[id]) return;
+    S.log.push({id:id, k:p[1], e:"football", n:"Football match", s:"Match day", d:date, w:p[0], t:Date.parse(date+"T12:00:00"), seeded:true});
+  });
+  S.log.sort(function(a,b){ return (b.t||0) - (a.t||0); });
+  return true;
+}
 function seedLog(S){
   if(S.logSeeded) return false;
   S.logSeeded = true;
@@ -964,7 +984,7 @@ function nav(active){
 
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 
-try{ (function(){ var S0 = load(); if(seedLog(S0)) save(S0); })(); }catch(e){}
+try{ (function(){ var S0 = load(); var a = seedLog(S0), b = seedFootball(S0); if(a || b) save(S0); })(); }catch(e){}
 window.FT = {
   load:load, save:save, DAYS:DAYS, DAY_SHORT:DAY_SHORT,
   todayStr:todayStr, todayDayKey:todayDayKey, dayKeyOf:dayKeyOf, weekKey:weekKey,
@@ -975,7 +995,7 @@ window.FT = {
   CHALLENGE:CHALLENGE, CHALLENGE_HABITS:CHALLENGE_HABITS, CHALLENGE_WEEKLY:CHALLENGE_WEEKLY,
   CHALLENGE_RULES:CHALLENGE_RULES, CHALLENGE_NOTES:CHALLENGE_NOTES, CHALLENGE_START:CHALLENGE_START, CHALLENGE_TITLE:CHALLENGE_TITLE,
   challengeOn:challengeOn, planName:planName, habitsFor:habitsFor, dayList:dayList, sessionCounts:sessionCounts, recoveryPlan:recoveryPlan,
-  logSet:logSet, seedLog:seedLog, logFootball:logFootball, footballLog:footballLog, dateOfDayInWeek:dateOfDayInWeek, weekMonday:weekMonday,
+  logSet:logSet, seedLog:seedLog, seedFootball:seedFootball, logFootball:logFootball, footballLog:footballLog, dateOfDayInWeek:dateOfDayInWeek, weekMonday:weekMonday,
   nav:nav, esc:esc
 };
 })();
