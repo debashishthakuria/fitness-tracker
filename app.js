@@ -571,7 +571,7 @@ var CHALLENGE_NOTES = [
   {t:"Rep range", d:"Stay in the 5-8 rep zone on the main strength moves, lower over 3 seconds, rest 90 seconds between sets."},
   {t:"Effort cap", d:"Stop 1-2 reps short of sloppy form failure."},
   {t:"Dumbbell safety", d:"At home keep loads moderate, about 5-8 kg per hand, so the PVC bars and threads do not flex. Check the spin-lock collars before every set."},
-  {t:"Football", d:"A confirmed 5v5, 6v6 or 7v7 match still replaces that day's session. Continue the schedule the next day."},
+  {t:"Football", d:"A confirmed 5v5, 6v6 or 7v7 match still replaces that day's session and continues the schedule the next day. It does not count toward the five sessions or the two runs."},
   {t:"If something hurts", d:"Turn recovery mode on from your page. Nothing here is deleted; the week comes back when you turn it off."}
 ];
 
@@ -836,9 +836,10 @@ function sessionCounts(S, wk){
   DAYS.forEach(function(k){
     var d = CHALLENGE[k]; if(!d || !d.kind) return;
     var ticked = function(id){ return !!(S.ticks && S.ticks[wk+"|"+k+"|"+id]); };
-    var fb = !!(S.football && S.football[wk+"|"+k]);
-    if(d.kind.indexOf("gym") >= 0 && (ticked(d.main) || fb)) out.gym++;
-    if(d.kind.indexOf("run") >= 0 && (ticked("run") || fb)) out.run++;
+    /* A football match replaces that day's session, but it is not one of the five
+       gym sessions or the two runs, so it does not move these counters. */
+    if(d.kind.indexOf("gym") >= 0 && ticked(d.main)) out.gym++;
+    if(d.kind.indexOf("run") >= 0 && ticked("run")) out.run++;
   });
   return out;
 }

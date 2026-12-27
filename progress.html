@@ -59,7 +59,7 @@
   <div class="foot"><a href="index.html">&larr; Back to home</a></div>
 </div>
 
-<script src="app.js?v=c1"></script>
+<script src="app.js?v=c2"></script>
 <script>
 (function(){
   var S = FT.load();
@@ -155,7 +155,7 @@
 <script>
 /* Firebase is heavy, so it loads after the page is drawn, not before it. */
 (function(){
-  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c1"; document.body.appendChild(s); }
+  function start(){ var s=document.createElement("script"); s.type="module"; s.src="sync.js?v=c2"; document.body.appendChild(s); }
   if(document.readyState==="complete") setTimeout(start,0);
   else window.addEventListener("load", function(){ setTimeout(start,0); });
 })();
